@@ -27,6 +27,14 @@ Called before resolving the requested directory. The request can be ignored by r
 
 - Callback Parameters: `data`
 
+The `data` object describes the context request to resolve and its properties can be updated in place (for example, overwriting `data.request` to redirect where modules are loaded from):
+
+- `context`: `string` — the base directory path from which the context request is resolved.
+- `request`: `string` — the resolver request to resolve from `context` (for example a relative path, a package/module request like `some-package/dir`, or a request with loader prefixes).
+- `recursive`: `boolean` — whether subdirectories should be searched recursively.
+- `regExp`: `RegExp | false | null` — the regular expression used to filter matching files inside the directory, or `false` / `null` when no regular expression is set (which causes ordinary context requests to match no dependencies and produce an empty context, such as `require(name)` with default `exprContextRegExp: false`).
+- `dependencies`: `ContextDependency[]` — the dependency instances associated with the context request.
+
 ## afterResolve
 
 `AsyncSeriesWaterfallHook`
