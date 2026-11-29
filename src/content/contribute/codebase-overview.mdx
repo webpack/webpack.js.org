@@ -18,7 +18,7 @@ Almost everything in `lib/` hangs off one of these, and knowing which one owns a
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [`Compiler`](https://github.com/webpack/webpack/blob/main/lib/Compiler.js)       | Created once from your configuration; drives the whole build and owns the filesystem and the watcher |
 | [`Compilation`](https://github.com/webpack/webpack/blob/main/lib/Compilation.js) | Created once per build; holds the module graph and the chunks, and is thrown away afterwards         |
-| [`Module`](https://github.com/webpack/webpack/blob/main/lib/Module.js)           | One thing that was built — a file, an asset, an external — and the source it generates               |
+| [`Module`](https://github.com/webpack/webpack/blob/main/lib/module/Module.js)    | One thing that was built — a file, an asset, an external — and the source it generates               |
 | [`Dependency`](https://github.com/webpack/webpack/blob/main/lib/Dependency.js)   | One reference from a module to another, plus the template that rewrites it in the output             |
 | [`Chunk`](https://github.com/webpack/webpack/blob/main/lib/Chunk.js)             | A group of modules that get emitted into one file                                                    |
 
