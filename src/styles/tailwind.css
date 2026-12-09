@@ -45,7 +45,13 @@
   @apply lg:text-gray-100!;
 }
 .DocSearch-Button-Keys {
-  @apply hidden! lg:flex!;
+  @apply hidden! lg:flex! items-center!;
+}
+.DocSearch-Button-Key {
+  @apply bg-white/10! text-gray-200! dark:text-gray-300! border! border-white/20! dark:border-white/15! text-xs! font-normal! shadow-none! transition! duration-200!;
+}
+.DocSearch-Button:hover .DocSearch-Button-Key {
+  @apply text-gray-100! border-white/30!;
 }
 .DocSearch-Button .DocSearch-Search-Icon {
   @apply text-white! lg:text-gray-100!;
