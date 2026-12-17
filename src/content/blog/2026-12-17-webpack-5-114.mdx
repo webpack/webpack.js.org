@@ -1,0 +1,217 @@
+---
+title: Webpack 5.114
+description: A faster built-in JavaScript minifier, loaders on worker threads, smaller CSS, and native imports between chunks.
+sort: 20261217
+contributors:
+  - bjohansebas
+---
+
+Webpack 5.114 is here! Production builds now minify JavaScript with webpack's own minifier, which can cut minification time by more than half on large apps. This release also runs your loaders on worker threads without `thread-loader`, shrinks CSS further and lets chunks share modules through native `import` and `export`.
+
+Explore what's new:
+
+- [**Faster JavaScript Minification**](#faster-javascript-minification)
+- [**Run Loaders on Worker Threads**](#run-loaders-on-worker-threads)
+- [**Worker Threads for Plugins**](#worker-threads-for-plugins)
+- [**Smaller CSS**](#smaller-css)
+- [**Native Imports Between Chunks**](#native-imports-between-chunks)
+- [**Keep Classic Workers Classic**](#keep-classic-workers-classic)
+- [**Read Watch Builds with `for await`**](#read-watch-builds-with-for-await)
+- [**Other Improvements**](#other-improvements)
+
+To update an existing project, run:
+
+```bash
+npm install --save-dev webpack@5.114.0
+```
+
+## Faster JavaScript Minification
+
+Minification is often the slowest step of a production build, and it grows with your app. Since 5.112, webpack has shipped its own JavaScript minifier behind `experiments.futureDefaults`. In 5.114 it becomes the default, in place of Terser. You don't need to change your configuration.
+
+We measured a generated React app with lazy routes, CSS Modules, JSON and SVG, using the default production configuration on 4 CPUs (median of 3 runs; one run for 20,000 components):
+
+| Components | Minify, Terser | Minify, webpack | Whole build, Terser | Whole build, webpack |
+| ---------- | -------------- | --------------- | ------------------- | -------------------- |
+| 1,000      | 1.99 s         | 1.08 s          | 3.35 s              | 2.41 s               |
+| 5,000      | 8.18 s         | 2.53 s          | 12.51 s             | 6.69 s               |
+| 20,000     | 33.41 s        | 6.93 s          | 48.64 s             | 22.16 s              |
+
+The gain grows with the size of your app. On machines with many more cores, Terser spreads its work across more workers, so the difference is smaller: on 24 cores, minifying the 20,000-component app took 23.24 s with Terser and 8.04 s with webpack.
+
+The output stays about the same size: in the largest app, gzipped JavaScript went from 534.4 KB to 522.7 KB.
+
+If you already pass options through [`optimization.minimizeOptions.javascript`](/configuration/optimization/#optimizationminimizeoptions), they keep working. The minifier reads the option names you know from Terser, such as `compress`, `mangle` and `format`, in snake_case or camelCase:
+
+```js
+export default {
+  mode: "production",
+  optimization: {
+    minimizeOptions: {
+      javascript: {
+        compress: { passes: 3, dropConsole: true },
+      },
+    },
+  },
+};
+```
+
+The minifier is also available on its own as `webpack.javascript.jsMinify`, next to `cssMinify` and `htmlMinify`. To keep using Terser, configure [`MinimizerPlugin`](/plugins/minimizer-webpack-plugin/) with `minify: MinimizerPlugin.terserMinify` in `optimization.minimizer`.
+
+## Run Loaders on Worker Threads
+
+Babel, TypeScript and Sass loaders do a lot of work on the main thread. Until now, moving that work elsewhere meant adding [`thread-loader`](/loaders/thread-loader/) to every rule.
+
+Webpack can now run a loader chain on worker threads by itself. Turn on `experiments.threads` and mark the rules you want to move with `threads: true`:
+
+```js
+export default {
+  experiments: {
+    threads: true,
+  },
+  module: {
+    rules: [
+      {
+        test: /\.tsx?$/i,
+        use: ["ts-loader"],
+        threads: true,
+      },
+    ],
+  },
+};
+```
+
+There is nothing to add to `use`, and loaders keep access to `this._module`, `this._compilation` and `this.emitFile()`. In our benchmark of 600 modules on 4 CPUs, `ts-loader` builds went from 25.3 s to 14.0 s, 15% faster than with `thread-loader`. It works without `happyPackMode`, too.
+
+When a module can't run on a thread, such as when a custom input file system is in use, webpack builds it on the main thread with the same result. If a specific loader causes problems, set `threads: false` in a later rule to keep it on the main thread.
+
+By default, webpack uses up to one thread less than your CPU count. You can change that with `experiments.threads.max`, set V8 limits with `resourceLimits`, and recycle threads that hold too much memory with `idleMemoryLimit`.
+
+This feature is experimental. Try it in your project and [let us know how it goes](https://github.com/webpack/webpack/issues).
+
+## Worker Threads for Plugins
+
+The same threads are available to plugins. Instead of starting their own worker farm on every compilation, plugins can call `compiler.worker()`:
+
+**minify-worker.js**
+
+```js
+// Each export is one task
+module.exports.minify = async (code, options) =>
+  (await minifyCode(code, options)).code;
+```
+
+**my-plugin.js**
+
+```js
+// Inside processAssets
+const worker = compiler.worker(require.resolve("./minify-worker"));
+const code = await worker.run("minify", source, { compress: true });
+```
+
+Webpack owns the threads: one pool serves every compiler in the process, reuses threads across watch rebuilds and closes with `compiler.close()`. Without `experiments.threads`, `worker.run()` calls the function directly on the main thread, so your plugin keeps a single code path. Plugins moving from `jest-worker` can pass `numWorkers` to use threads even with `experiments.threads` off.
+
+## Smaller CSS
+
+Webpack's CSS minifier writes shorter output in this release. With no configuration change, it now converts exact `grad` and `turn` angles to `deg`, drops the space after `@supports` and `@container`, and removes a `margin` or `padding` longhand that a later shorthand overrides.
+
+Two new options can shrink stylesheets further:
+
+```js
+export default {
+  optimization: {
+    minimizeOptions: {
+      css: {
+        renameKeyframes: true,
+        rebaseZIndex: true,
+      },
+    },
+  },
+};
+```
+
+`renameKeyframes` gives each `@keyframes` a short name and updates the `animation` values that use it. `rebaseZIndex` rewrites `z-index: 1000` and `z-index: 2000` as `1` and `2`, keeping their order. Both are off by default because a name or level used from another stylesheet, an inline style or a script would stop matching.
+
+## Native Imports Between Chunks
+
+When `splitChunks` moves a module into a shared async chunk, every chunk that uses it reaches it through webpack's module registry. That means a factory call, a cache entry and an export getter for each shared module.
+
+With `output.module`, webpack can now link those modules with native `import` and `export` instead:
+
+```js
+export default {
+  output: {
+    module: true,
+  },
+  optimization: {
+    concatenateModules: {
+      crossChunkImports: true,
+    },
+  },
+};
+```
+
+The shared chunk becomes a single hoisted scope ending in `export { … }`, and the chunks that use it bind its exports with a static `import`. With `true`, webpack only links a module when it doesn't make the output larger. Modules that need the registry, such as CommonJS modules or modules in more than one chunk, stay as they are.
+
+This option is experimental.
+
+## Keep Classic Workers Classic
+
+With `output.module`, webpack turns `new Worker(url, { type: "classic" })` into a module worker. A worker that calls `importScripts()` then fails, because module workers don't support it.
+
+The new `classicWorker` parser option keeps those workers as classic scripts:
+
+```js
+export default {
+  output: {
+    module: true,
+  },
+  module: {
+    parser: {
+      javascript: {
+        classicWorker: "preserve",
+      },
+    },
+  },
+};
+```
+
+With `"preserve"`, webpack bundles the worker into a single script without `import`, `export` or `import.meta`. To change a single worker, add a `/* webpackClassicWorker: "preserve" */` comment to its `new Worker()` call. The default stays `"module"`, so existing builds don't change.
+
+## Read Watch Builds with `for await`
+
+If you use the [Node.js API](/api/node/), `compiler.watch()` no longer needs a handler. The returned `Watching` can be read with `for await`:
+
+```js
+const watching = compiler.watch({ aggregateTimeout: 300 });
+
+for await (const stats of watching) {
+  console.log(stats.toString());
+}
+```
+
+Leaving the loop with `break`, `return` or a thrown error closes the watcher. If a build ends while your loop body is still running, you get only the latest result.
+
+## Other Improvements
+
+- **Hot updates inside Web Workers.** A new `additionalEntries` hook on `WorkerAndWorkletPlugin` lets development servers add their client to workers, so code that only a worker imports can be hot updated.
+- **Smaller runtime.** Runtime helpers use shorter object, DOM and Base64 APIs when your target supports them.
+- **Faster builds.** JavaScript and HTML parsing are faster, the persistent cache stores and restores faster with smaller packs, and webpack frees finished builds sooner in watch mode.
+- **Better tree shaking.** A side-effect-free `export *` passthrough that also exports `default` can now be skipped, and unused derived classes are removed.
+- **Error locations in your source files.** Errors point to the original file using the source map from your loaders.
+- **Async parsers and generators.** A parser's `parse` and a generator's `generate` can return a promise.
+- **Limit fetched resources.** `experiments.buildHttp.maxSize` caps the size of resources fetched over HTTP, after decompression. The default is 256 MiB.
+
+## Bug Fixes
+
+- **Hot updates are more reliable** when hashes are reused, chunks are removed, modules move or import order changes. Editing an HTML entry page now reloads the page.
+- **Pages in other encodings.** HTML pages that declare an encoding other than UTF-8, such as Shift_JIS, are read, minified and written in that encoding.
+- **CSS keeps its order.** `@layer` statements stay ahead of the `@import` rules that follow them, and conditional `@import` cycles resolve the same way whichever path is reached first.
+- **Module Federation** tries a remote module again on the next `import()` after it failed to load.
+- **Long import chains** no longer fail with `Maximum call stack size exceeded`.
+
+See the [full webpack 5.114.0 changelog](https://github.com/webpack/webpack/releases/tag/v5.114.0) for all improvements and fixes.
+
+## Thanks
+
+Thanks to everyone who contributed code, documentation, tests and bug reports, and to our [sponsors](https://github.com/webpack/webpack?tab=readme-ov-file#sponsoring) for supporting webpack's development. Try the release in your project and [let us know how it goes](https://github.com/webpack/webpack/issues).
