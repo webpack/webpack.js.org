@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { describe, expect } from "@jest/globals";
 import {
   extractPages,
@@ -12,8 +11,7 @@ import {
   getPageTitle,
 } from "./content-utils.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const content = JSON.parse(
   fs.readFileSync(path.join(__dirname, "./fixtures/content.json"), "utf8"),

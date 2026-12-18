@@ -1,6 +1,8 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { compileSync } from "@mdx-js/mdx";
 import CleanupReadme from "./index.mjs";
+
+/* eslint-disable unicorn/prefer-https -- fixtures copy real README markup */
 
 describe("cleanup readme", () => {
   it('should clean up div[align="center"] block without paragraph', () => {

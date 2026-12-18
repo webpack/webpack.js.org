@@ -1,5 +1,4 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import ReactRefreshWebpackPlugin from "@pmmmwh/react-refresh-webpack-plugin";
 import DirectoryTreePlugin from "directory-tree-webpack-plugin";
 import HTMLPlugin from "html-webpack-plugin";
@@ -11,8 +10,7 @@ import {
 } from "./src/utilities/content-tree-enhancers.mjs";
 import common from "./webpack.common.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 export default (env) =>
   merge(common(env), {

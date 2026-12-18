@@ -15,7 +15,7 @@ function list2Tree(parent, anchors, topLevel = findTopLevel(anchors)) {
       if (anchor.level === topLevel) {
         cache.push([anchor]);
       } else {
-        cache[cache.length - 1].push(anchor);
+        cache.at(-1).push(anchor);
       }
     }
     return cache.map((item) => {

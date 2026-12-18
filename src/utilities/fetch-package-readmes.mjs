@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import _ from "lodash";
 import { mkdirp } from "mkdirp";
@@ -9,8 +8,7 @@ import api from "./githubAPI.mjs";
 import processReadme from "./process-readme.mjs";
 import yamlHeadmatter from "./yaml-headmatter.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const writeFile = promisify(fs.writeFile);
 const readFile = promisify(fs.readFile);
@@ -62,7 +60,7 @@ for (const type of types) {
   const repos = repositories[type];
 
   for (const repo of repos) {
-    const [owner, packageName] = repo.split("/");
+    const [owner, packageName] = repo.split("/", 2);
 
     const response = await api.repos.get({
       owner,

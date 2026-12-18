@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { afterEach, describe, expect, it } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import Dropdown from "./Dropdown.jsx";
@@ -116,7 +116,7 @@ describe("Dropdown", () => {
     fireEvent.keyDown(links[0], { key: "ArrowDown" });
     expect(getListWrapper(container).classList.contains("hidden")).toBe(false);
 
-    fireEvent.keyDown(links[links.length - 1], { key: "ArrowDown" });
+    fireEvent.keyDown(links.at(-1), { key: "ArrowDown" });
     expect(getListWrapper(container).classList.contains("hidden")).toBe(false);
   });
 

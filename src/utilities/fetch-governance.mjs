@@ -1,12 +1,10 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mkdirp } from "mkdirp";
 import api from "./githubAPI.mjs";
 import yamlHeadmatter from "./yaml-headmatter.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const owner = "webpack";
 const repo = "governance";
@@ -26,8 +24,7 @@ function generateTitle(filename) {
   if (filename === "README.md") return "Governance Overview";
   return filename
     .replace(".md", "")
-    .replaceAll("_", " ")
-    .replaceAll("-", " ")
+    .replaceAll(/[_-]/g, " ")
     .split(" ")
     .map((word) =>
       ACRONYMS.has(word.toUpperCase())

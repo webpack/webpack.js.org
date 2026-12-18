@@ -78,7 +78,7 @@ function linkFixerFactory(sourceUrl) {
 
     // Lowercase all fragment links, since markdown generators do the same
     if (href.includes("#")) {
-      const [urlPath, urlFragment] = href.split("#");
+      const [urlPath, urlFragment] = href.split("#", 2);
 
       href = `${urlPath}#${urlFragment.toLowerCase()}`;
     }

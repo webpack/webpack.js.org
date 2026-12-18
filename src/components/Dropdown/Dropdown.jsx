@@ -58,9 +58,7 @@ export default function Dropdown({ className = "", items = [] }) {
       if (newIndex > lastIndex) {
         newIndex = 0;
       }
-    }
-
-    if (event.key === "ArrowUp") {
+    } else if (event.key === "ArrowUp") {
       newIndex--;
       if (newIndex < 0) {
         newIndex = lastIndex;

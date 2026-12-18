@@ -5,7 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 
 // Import Utilities
-/* eslint import/no-unresolved: ["error", { ignore: ["_content\.json$", "^react-router$"] }] */
+/* eslint import-x/no-unresolved: ["error", { ignore: ["_content\.json$", "^react-router$"] }] */
 import Content from "../../_content.json";
 import OgImage from "../../assets/icon-pwa-512x512.png";
 import Logo from "../../assets/logo-on-white-bg.svg";
@@ -134,9 +134,8 @@ function Site(props) {
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") {
-      const GA4_ID = "G-KGQCZQ8B8H";
-
       if (!window.gtag) {
+        const GA4_ID = "G-KGQCZQ8B8H";
         const script = document.createElement("script");
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`;
@@ -280,9 +279,7 @@ function Site(props) {
                   location.pathname,
                 ),
               children: _strip(
-                sections.filter(
-                  ({ name }) => excludeItems.includes(name) === false,
-                ),
+                sections.filter(({ name }) => !excludeItems.includes(name)),
               ),
             },
             {
@@ -328,6 +325,7 @@ function Site(props) {
                 key={page.url}
                 path={page.url}
                 element={
+                  // eslint-disable-next-line no-use-before-define -- hoisted declaration, rendered after module load
                   <PageElement
                     currentPage={location.pathname}
                     sidebarPages={sidebarPages}
