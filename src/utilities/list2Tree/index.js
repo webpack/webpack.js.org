@@ -15,7 +15,8 @@ function list2Tree(parent, anchors, topLevel = findTopLevel(anchors)) {
       if (anchor.level === topLevel) {
         cache.push([anchor]);
       } else {
-        cache.at(-1).push(anchor);
+        // eslint-disable-next-line unicorn/prefer-at -- browser targets include ones without Array#at
+        cache[cache.length - 1].push(anchor);
       }
     }
     return cache.map((item) => {
