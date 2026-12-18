@@ -60,7 +60,7 @@ The minifier is also available on its own as `webpack.javascript.jsMinify`, next
 
 ## Run Loaders on Worker Threads
 
-Babel, TypeScript and Sass loaders do a lot of work on the main thread. Until now, moving that work elsewhere meant adding [`thread-loader`](/loaders/thread-loader/) to every rule.
+Babel, TypeScript and Sass loaders do a lot of work on the main thread. Until now, moving that work elsewhere meant adding [`thread-loader`](https://github.com/webpack-contrib/thread-loader) to every rule.
 
 Webpack can now run a loader chain on worker threads by itself. Turn on `experiments.threads` and mark the rules you want to move with `threads: true`:
 
