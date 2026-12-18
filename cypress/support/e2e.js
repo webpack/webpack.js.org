@@ -20,3 +20,28 @@
 
 // Alternatively you can use CommonJS syntax:
 require("./commands");
+
+// TEMPORARY diagnostics for the scroll.cy.js failure; revert before merge
+Cypress.on("fail", (err) => {
+  const win = cy.state("window");
+  const doc = win && win.document;
+  if (doc) {
+    const ids = [...doc.querySelectorAll("h2[id],h3[id]")]
+      .map((el) => el.id)
+      .slice(0, 12);
+    err.message += `\nDIAG ${JSON.stringify({
+      href: win.location.href,
+      title: doc.title,
+      readyState: doc.readyState,
+      mdContent: Boolean(doc.querySelector("#md-content")),
+      target: Boolean(doc.getElementById("compile-in-memory")),
+      development: Boolean(doc.getElementById("development")),
+      sw: Boolean(
+        win.navigator.serviceWorker && win.navigator.serviceWorker.controller,
+      ),
+      ids,
+      text: doc.body ? doc.body.innerText.slice(0, 400) : null,
+    })}`;
+  }
+  throw err;
+});
