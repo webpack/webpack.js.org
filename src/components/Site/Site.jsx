@@ -101,11 +101,29 @@ function Site(props) {
   };
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        window.location.reload();
-      });
-    }
+    if (!("serviceWorker" in navigator)) return;
+    let leaving = false;
+    const onLeave = () => {
+      leaving = true;
+    };
+    const onControllerChange = () => {
+      // a reload here would cancel a navigation that has already started
+      if (leaving) return;
+      leaving = true;
+      window.location.reload();
+    };
+    window.addEventListener("beforeunload", onLeave);
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      onControllerChange,
+    );
+    return () => {
+      window.removeEventListener("beforeunload", onLeave);
+      navigator.serviceWorker.removeEventListener(
+        "controllerchange",
+        onControllerChange,
+      );
+    };
   }, []);
 
   useEffect(() => {
