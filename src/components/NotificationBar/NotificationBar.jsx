@@ -21,7 +21,7 @@ export default function NotificationBar() {
   };
   useEffect(() => {
     // update dismissed value when component mounted
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setDismissed(() => barDismissed());
   }, []);
 

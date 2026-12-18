@@ -1,4 +1,4 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { describe, expect, it } from "@jest/globals";
 import sharp from "sharp";
 import { findContentBox, measureLogo } from "./logo-box.mjs";

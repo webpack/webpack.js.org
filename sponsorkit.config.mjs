@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-// eslint-disable-next-line import/no-unresolved -- SponsorKit uses an exports map.
 import { defaultInlineCSS, defineConfig, tierPresets } from "sponsorkit";
 
 export default defineConfig({
@@ -12,6 +11,7 @@ export default defineConfig({
         const supporters = JSON.parse(
           await readFile(
             new URL(
+              // eslint-disable-next-line unicorn/no-missing-local-resource -- written by `npm run fetch:supporters`
               "./src/components/Support/_supporters.json",
               import.meta.url,
             ),

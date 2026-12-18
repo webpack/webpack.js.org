@@ -36,7 +36,7 @@ export const enhance = (tree, options) => {
   if (tree.type === "file") {
     const anchors = [];
     const content = fs.readFileSync(tree.path, "utf8");
-    const { attributes, body } = frontMatter(content);
+    const { attributes, body = "" } = frontMatter(content);
 
     // remove underscore from fetched files
     if (tree.name[0] === "_") {
@@ -73,7 +73,7 @@ export const enhance = (tree, options) => {
 
     const isBlogItem = normalizedPath.includes("/blog/");
     if (isBlogItem) {
-      const teaserLines = (body || "")
+      const teaserLines = body
         .split("\n")
         .map((line) => line.trim())
         // a teaser is prose: headings, MDX imports/exports, JSX and expressions

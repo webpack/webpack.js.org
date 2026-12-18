@@ -16,6 +16,9 @@ export default defineConfig([
     "**/README.md",
     "src/mdx-components.mjs",
     "**/setupTests.js",
+    ".vale/",
+    // JSON blocks in docs hold comments and fragments such as `...`
+    "**/*.mdx/*.json",
   ]),
   {
     extends: [configs.recommended],
@@ -37,7 +40,7 @@ export default defineConfig([
       "unicorn/prefer-global-this": "off",
       // eslint-import-resolver-node predates `exports` maps, and react-router 8
       // is ESM only with no `main`, so the resolver cannot find it.
-      "import/no-unresolved": ["error", { ignore: ["^react-router$"] }],
+      "import-x/no-unresolved": ["error", { ignore: ["^react-router$"] }],
     },
   },
   {
@@ -86,10 +89,25 @@ export default defineConfig([
       "func-names": "off",
       "no-duplicate-imports": "off",
       "n/exports-style": "off",
-      "import/no-amd": "off",
-      "import/extensions": "off",
-      "import/default": "off",
+      "import-x/no-amd": "off",
+      "import-x/extensions": "off",
+      "import-x/default": "off",
       "unicorn/prefer-top-level-await": "off",
+      // Examples show what users write and what webpack emits, not house style
+      "@stylistic/spaced-comment": "off",
+      "no-use-before-define": "off",
+      "performance/require-precompiled-schema": "off",
+      "unicorn/consistent-json-file-read": "off",
+      "unicorn/no-accidental-bitwise-operator": "off",
+      "unicorn/no-invalid-argument-count": "off",
+      "unicorn/no-multiple-promise-resolver-calls": "off",
+      "unicorn/no-useless-logical-operand": "off",
+      "unicorn/prefer-boolean-return": "off",
+      "unicorn/prefer-else-if": "off",
+      "unicorn/prefer-global-this": "off",
+      "unicorn/prefer-https": "off",
+      "unicorn/prefer-minimal-ternary": "off",
+      "unicorn/prefer-split-limit": "off",
     },
   },
 ]);

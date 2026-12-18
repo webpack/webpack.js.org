@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 
 import { act, render, screen } from "@testing-library/react";

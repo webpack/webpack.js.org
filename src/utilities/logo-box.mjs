@@ -39,7 +39,7 @@ export function findContentBox(data, width, height) {
     at(0, height - 1),
     at(width - 1, height - 1),
   ];
-  if (!corners.every((offset) => isBackground(data, offset))) return null;
+  if (corners.some((offset) => !isBackground(data, offset))) return null;
 
   let left = width;
   let top = height;

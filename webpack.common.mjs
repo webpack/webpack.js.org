@@ -1,7 +1,6 @@
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { h as hastscript } from "hastscript";
 import autolink from "remark-autolink-headings";
 import remarkEmoji from "remark-emoji";
@@ -16,8 +15,8 @@ import remarkRemoveHeadingId from "./src/remark-plugins/remark-remove-heading-id
 import remarkResponsiveTable from "./src/remark-plugins/remark-responsive-table/remark-responsive-table.mjs";
 import slug from "./src/remark-plugins/remark-slug/index.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.filename;
+const __dirname = import.meta.dirname;
 
 const require = createRequire(import.meta.url);
 

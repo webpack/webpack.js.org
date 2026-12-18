@@ -1,6 +1,5 @@
 // Import External Dependencies
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { merge } from "webpack-merge";
 import { InjectManifest } from "workbox-webpack-plugin";
 
@@ -8,8 +7,7 @@ import { InjectManifest } from "workbox-webpack-plugin";
 import ProdAssetsManifest from "./src/ProdAssetsManifest.mjs";
 import common from "./webpack.common.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 export default (env) =>
   merge(common(env), {

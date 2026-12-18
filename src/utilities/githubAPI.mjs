@@ -1,10 +1,8 @@
-// eslint-disable-next-line import/no-unresolved
 import { createActionAuth } from "@octokit/auth-action";
-// eslint-disable-next-line import/no-unresolved
 import { Octokit as GithubAPI } from "@octokit/rest";
 
 /** @type import('@octokit/rest').Octokit */
-// eslint-disable-next-line import/no-mutable-exports
+// eslint-disable-next-line import-x/no-mutable-exports
 let api;
 
 if (
