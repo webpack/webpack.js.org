@@ -1,5 +1,4 @@
 // inspired by https://github.com/montogeek/remark-refractor
-/* eslint-disable import/no-unresolved */
 import bash from "refractor/bash";
 import coffeescript from "refractor/coffeescript";
 import { refractor } from "refractor/core";

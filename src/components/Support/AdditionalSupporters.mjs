@@ -24,6 +24,7 @@ export default [
     name: "Architects.io",
     avatar: null,
     website:
+      // eslint-disable-next-line unicorn/prefer-https -- the sponsor's link as given
       "http://architects.io/?utm_source=webpack&utm_medium=documentation&utm_campaign=sponsorship",
     totalDonations: 30000,
     monthlyDonations: 0,

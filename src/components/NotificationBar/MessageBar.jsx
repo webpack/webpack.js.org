@@ -14,7 +14,7 @@ export default function MessageBar(props) {
     keys: list.map((item, index) => index),
   });
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setList([""]);
   }, []);
   const close = () => {

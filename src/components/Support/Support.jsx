@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import SmallIcon from "../../assets/icon-square-small-slack.png";
 import Tooltip from "../Tooltip/Tooltip.jsx";
 import Additional from "./AdditionalSupporters.mjs";
-/* eslint import/no-unresolved: ["error", { ignore: ["_supporters\.json$"] }] */
+/* eslint import-x/no-unresolved: ["error", { ignore: ["_supporters\.json$"] }] */
 import Backers from "./_supporters.json";
 
 const SUPPORTERS = [...Backers];

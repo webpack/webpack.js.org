@@ -61,7 +61,7 @@ export default function Cube({
 
       return () => clearTimeout(timeoutRef.current);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line @eslint-react/exhaustive-deps
 
   const getFaces = (type) => {
     // Keep the thicker border on

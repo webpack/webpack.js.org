@@ -24,7 +24,7 @@ import Logo from "../Logo/Logo.jsx";
 import Tooltip from "../Tooltip/Tooltip.jsx";
 
 // Load Styling
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import "@docsearch/css";
 
 function NavigationItem({

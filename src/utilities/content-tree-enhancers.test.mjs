@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import { describe, expect } from "@jest/globals";
 import { enhance, restructure } from "./content-tree-enhancers.mjs";
 

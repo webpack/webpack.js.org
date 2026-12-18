@@ -1,14 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import _ from "lodash";
 import { mkdirp } from "mkdirp";
 import { excludedLoaders, excludedPlugins } from "./constants.mjs";
 import api from "./githubAPI.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const writeFile = promisify(fs.writeFile);
 const stat = promisify(fs.stat);
@@ -58,13 +56,13 @@ for (const [type, collection] of Object.entries(fetch)) {
 
         // Match hidden repos by name alone: repos move between `webpack` and
         // `webpack-contrib`, and the listing reports them under their new owner.
-        const hiddenNames = new Set(hides.map((name) => name.split("/")[1]));
+        const hiddenNames = new Set(hides.map((name) => name.split("/", 2)[1]));
 
         return repos
           .filter((repo) => !repo.archived)
           .map((repo) => repo.full_name)
           .filter((name) => suffixes.some((suffix) => name.endsWith(suffix)))
-          .filter((name) => !hiddenNames.has(name.split("/")[1]));
+          .filter((name) => !hiddenNames.has(name.split("/", 2)[1]));
       }),
     );
 

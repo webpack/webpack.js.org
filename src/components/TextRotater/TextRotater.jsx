@@ -41,7 +41,7 @@ function TextRotater({ children, delay = 0, repeatDelay = 3000, maxWidth }) {
       clearTimeout(repeatTimeoutRef.current);
       window.removeEventListener("resize", calculateHeight);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line @eslint-react/exhaustive-deps
 
   const handleTransitionEnd = useCallback(() => {
     const childrenCount = Children.count(children);

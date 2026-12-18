@@ -3,9 +3,8 @@
 // documentation as plain Markdown without rendering the site.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 const ROOT = path.resolve(__dirname, "../..");
 
 export const BASE_URL = "https://webpack.js.org";
@@ -71,6 +70,7 @@ export function collectPages(node) {
   });
 }
 
+// eslint-disable-next-line unicorn/prefer-default-parameters -- also handles `null` front matter values
 const oneLine = (text) => (text || "").replaceAll(/\s+/g, " ").trim();
 
 const link = (page) => {
@@ -206,6 +206,6 @@ function main() {
   console.log(`Successfully generated llms.txt and llms-full.txt in ${dist}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === import.meta.filename) {
   main();
 }

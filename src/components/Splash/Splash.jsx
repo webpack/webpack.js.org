@@ -32,11 +32,7 @@ const SponsorsPlaceholder = () => (
 );
 const Splash = () => {
   const [supportType, setSupportType] = useState(() =>
-    typeof window !== "undefined"
-      ? Math.random() < 0.33
-        ? "monthly"
-        : "total"
-      : "total",
+    typeof window !== "undefined" && Math.random() < 0.33 ? "monthly" : "total",
   );
   const showSponsors = useSyncExternalStore(
     () => () => {},
