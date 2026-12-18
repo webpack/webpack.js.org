@@ -12,7 +12,6 @@ function isPrintPage(url) {
   return url.includes("/printable");
 }
 
-// Export method for `SSGPlugin`
 export default (locals) => {
   const renderedHtml = ReactDOMServer.renderToString(
     <StaticRouter location={locals.path}>
