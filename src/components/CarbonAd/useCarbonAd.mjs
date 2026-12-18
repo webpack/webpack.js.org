@@ -70,7 +70,8 @@ export default function useCarbonAd(zone, media) {
       (entries) => {
         clearTimeout(timer);
 
-        if (entries.at(-1).intersectionRatio >= 0.5) {
+        // eslint-disable-next-line unicorn/prefer-at -- browser targets include ones without Array#at
+        if (entries[entries.length - 1].intersectionRatio >= 0.5) {
           timer = setTimeout(() => {
             new Image().src = ad.statview;
             observer.disconnect();
