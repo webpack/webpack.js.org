@@ -2169,7 +2169,9 @@ Note that omitting `library.name` will result in the assignment of all propertie
 export default {
   // ...
   output: {
-    type: "umd",
+    library: {
+      type: "umd",
+    },
   },
 };
 ```
