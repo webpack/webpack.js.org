@@ -32,6 +32,7 @@ export default defineConfig([
     files: [
       "src/components/**/*.{js,jsx}",
       "src/components/CarbonAd/useCarbonAd.mjs",
+      "src/utilities/pendingAnchorFocus.js",
       "src/utilities/test-local-storage.js",
       "src/*.jsx",
       "src/sw.js",
