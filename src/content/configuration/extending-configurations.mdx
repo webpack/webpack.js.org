@@ -62,6 +62,19 @@ export default {
 };
 ```
 
+## Resolving relative paths
+
+A relative path in `extends` is resolved in this order:
+
+1. From the current working directory.
+2. From the directory of the configuration that declares `extends`.
+
+When both files exist, `webpack-cli` uses the first one and prints a warning. The next major release of `webpack-cli` will always use the second one. Use an absolute path, as in the examples on this page, to avoid the ambiguity.
+
+W> `webpack-cli` 7.3.3 and older look only in the current working directory.
+
+A relative path passed with the [`--extends`](/api/cli/#extends) flag is always resolved from the current working directory.
+
 ## Extending multiple configurations
 
 You can extend multiple configurations at once by passing an array of configuration paths to the `extends` property.

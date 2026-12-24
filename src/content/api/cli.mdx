@@ -110,7 +110,16 @@ To generate a project without questions. When enabled, the default answer for ea
 - `--template=default` - Default template with basic configuration.
 - `--template=react` - Template with React configuration.
 - `--template=vue` - Template with Vue configuration.
-- `--template=svelte` - Template with Svelte configuration.`
+- `--template=svelte` - Template with Svelte configuration.
+
+#### TypeScript versions
+
+Projects that use `ts-loader` get versions that match the Node.js version running `create-webpack-app`:
+
+| Node.js          | TypeScript | `ts-loader` |
+| ---------------- | ---------- | ----------- |
+| 22.12.0 or later | 7          | 10          |
+| Below 22.12.0    | 6          | 9           |
 
 ### Loader
 
@@ -550,6 +559,8 @@ You can extend existing webpack configurations with the help of `--extends`:
 npx webpack --extends ./base.webpack.config.js
 ```
 
+A relative path passed with `--extends` is always resolved from the current working directory.
+
 Read more about it in [extending configurations](/configuration/extending-configurations/).
 
 ### json
@@ -734,12 +745,16 @@ WEBPACK_PACKAGE=webpack-5 npx webpack
 You might encounter this error in the case of using native ESM in TypeScript (i.e. `type: "module"` in `package.json`).
 
 `webpack-cli` supports configuration in both `CommonJS` and `ESM` format, at first it tries to load a configuration using `import()`, once it fails it would try to load the configuration using `require()`.
-However, the `import()` method won't work with `ts-node` without [loader hooks](https://nodejs.org/api/esm.html#esm_experimental_loaders) enabled (described at [`TypeStrong/ts-node#1007`](https://github.com/TypeStrong/ts-node/issues/1007)).
+However, the `import()` method won't work with `ts-node` without loader hooks enabled (described at [`TypeStrong/ts-node#1007`](https://github.com/TypeStrong/ts-node/issues/1007)).
 
-To fix the error above use the following command:
+To fix the error above, do one of the following:
 
-```bash
-NODE_OPTIONS="--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));" npx webpack --entry ./src/index.js --mode production
-```
+- Update Node.js to 22.18.0 or later, which loads TypeScript files itself.
+- Replace `ts-node` with `tsx`:
+
+  ```bash
+  npm uninstall ts-node
+  npm install --save-dev tsx
+  ```
 
 For more information, see our documentation on [writing a webpack configuration in `TypeScript`](/configuration/configuration-languages/#typescript).

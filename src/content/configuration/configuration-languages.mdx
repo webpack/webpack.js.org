@@ -52,7 +52,7 @@ module.exports = defineConfig((env, argv) => ({
 To write the webpack configuration in [TypeScript](https://www.typescriptlang.org/), you would first install the necessary dependencies, i.e., TypeScript and the relevant type definitions from the [DefinitelyTyped](https://definitelytyped.org/) project:
 
 ```bash
-npm install --save-dev typescript ts-node @types/node
+npm install --save-dev typescript @types/node
 # and, if using webpack-dev-server < v4.7.0
 npm install --save-dev @types/webpack-dev-server
 ```
@@ -107,11 +107,24 @@ The above sample assumes version >= 2.7 or newer of TypeScript is used with the 
 
 We support configuration in both `CommonJS` and `ESM` format.
 
-Starting with v22.18.0 Node.js supports built-in [type stripping](https://nodejs.org/api/typescript.html#type-stripping), so the additional settings described below are only required for older versions.
+What else you need depends on the version of Node.js:
 
-> To enable the transformation of non erasable TypeScript syntax, which requires JavaScript code generation, such as enum declarations, parameter properties use the flag [--experimental-transform-types](https://nodejs.org/api/cli.html#experimental-transform-types).
+| Node.js          | What is needed                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| 22.18.0 or later | Nothing, Node.js [strips the types](https://nodejs.org/api/typescript.html#type-stripping) itself         |
+| Below 22.18.0    | A loader such as [`tsx`](https://tsx.is/), which `webpack-cli` finds once it is installed in your project |
 
-If you are using an older version of Node.js that does not support the `typescript` format, or want to set `module` in `compilerOptions` in `tsconfig.json` to `commonjs` there are four solutions to this issue:
+```bash
+npm install --save-dev tsx
+```
+
+Node.js strips only erasable syntax. A configuration that uses syntax which requires code generation, such as `enum` declarations or parameter properties, needs `tsx` on every version of Node.js.
+
+### Using ts-node
+
+W> `ts-node` 10 does not support TypeScript 7. Use `tsx` instead, or keep TypeScript 6 or older.
+
+If you load the configuration with `ts-node` and `module` in your `tsconfig.json` is not `CommonJS`, Node.js can fail with `Unknown file extension ".ts"`. There are four solutions to this issue:
 
 - Modify `tsconfig.json`.
 - Modify `tsconfig.json` and add settings for `ts-node`.
