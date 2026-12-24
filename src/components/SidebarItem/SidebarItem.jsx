@@ -28,6 +28,71 @@ function generateAnchorURL(url, anchor) {
   return anchor.id ? `${url}#${anchor.id}` : url;
 }
 
+/**
+ * Move keyboard focus to the heading a sidebar anchor points at.
+ *
+ * Markdown headings are not focusable on their own, so the target is given
+ * `tabindex="-1"` before it is focused. Without this the browser leaves focus
+ * on the sidebar link, and keyboard and screen reader users lose their place
+ * on the page after the jump.
+ *
+ * @param {string} id - The id of the anchor to focus
+ * @returns {boolean} Whether a target was found and focused
+ */
+function focusAnchorTarget(id) {
+  if (!id) {
+    return false;
+  }
+
+  const element = document.getElementById(id);
+
+  if (!element) {
+    return false;
+  }
+
+  // The id can also sit on a span inside the heading, so prefer the heading
+  const target = element.closest("h1, h2, h3, h4, h5, h6") || element;
+
+  if (!target.hasAttribute("tabindex")) {
+    target.setAttribute("tabindex", "-1");
+  }
+
+  target.focus({ preventScroll: true });
+
+  return true;
+}
+
+/**
+ * Focus the heading an anchor link points at.
+ *
+ * @param {MouseEvent} event - The click event on the anchor link
+ * @param {string} id - The id of the anchor to focus
+ * @returns {void}
+ */
+function handleAnchorClick(event, id) {
+  // Modified clicks open the link somewhere else, so leave focus where it is
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  if (focusAnchorTarget(id)) {
+    return;
+  }
+
+  // The page content can still be loading; Page.jsx scrolls to the target once
+  // it arrives, so focus it again after the route change has been handled
+  setTimeout(() => {
+    focusAnchorTarget(id);
+  }, 0);
+}
+
 function scrollTop(event) {
   // there're two cases
   // 1. location.pathname or location.hash changes which will be handled by useEffect in Page.jsx
@@ -54,6 +119,7 @@ function Anchors({ anchors, url }) {
           <NavLink
             to={generateAnchorURL(url, anchor)}
             className="text-[#2b3a42] hover:text-[#175d96] dark:text-[#b8b8b8] dark:hover:text-[#82b7f6]"
+            onClick={(event) => handleAnchorClick(event, anchor.id)}
           >
             {anchor.title2}
           </NavLink>
