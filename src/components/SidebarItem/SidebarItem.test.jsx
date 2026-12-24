@@ -91,6 +91,75 @@ describe("SidebarItem", () => {
     expect(container.firstChild).toBeTruthy();
   });
 
+  it("moves focus to the heading an anchor link points at", () => {
+    const heading = document.createElement("h2");
+    heading.id = "basic-setup";
+    heading.textContent = "Basic Setup";
+    document.body.append(heading);
+
+    const anchors = [
+      {
+        id: "basic-setup",
+        title: "Basic Setup",
+        title2: "Basic Setup",
+        level: 2,
+      },
+    ];
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Basic Setup" }));
+
+    expect(heading.getAttribute("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(heading);
+
+    heading.remove();
+  });
+
+  it("focuses the heading when the anchor id sits on a span inside it", () => {
+    const heading = document.createElement("h3");
+    const anchorTarget = document.createElement("span");
+    anchorTarget.id = "setup";
+    heading.append(anchorTarget);
+    document.body.append(heading);
+
+    const anchors = [
+      { id: "setup", title: "Setup", title2: "Setup", level: 3 },
+    ];
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Setup" }));
+
+    expect(heading.getAttribute("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(heading);
+
+    heading.remove();
+  });
+
+  it("leaves focus alone when the click opens the link somewhere else", () => {
+    const heading = document.createElement("h2");
+    heading.id = "introduction";
+    document.body.append(heading);
+
+    const anchors = [
+      {
+        id: "introduction",
+        title: "Introduction",
+        title2: "Introduction",
+        level: 2,
+      },
+    ];
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Introduction" }), {
+      ctrlKey: true,
+    });
+
+    expect(heading.hasAttribute("tabindex")).toBe(false);
+    expect(document.activeElement).not.toBe(heading);
+
+    heading.remove();
+  });
+
   it("matches snapshot", () => {
     const anchors = [
       { id: "step-1", title: "Step 1", title2: "Step 1", level: 2 },
