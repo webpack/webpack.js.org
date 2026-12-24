@@ -81,7 +81,7 @@ First, install the required dependencies:
 npm install --save-dev @types/node
 ```
 
-On Node.js below 22.18.0, also install `tsx`, which loads `webpack.config.ts`:
+On Node.js below 22.18.0, or 23.0 – 23.5, also install `tsx`, which loads `webpack.config.ts`:
 
 ```bash
 npm install --save-dev tsx
@@ -165,7 +165,7 @@ There are 3 ways to use TypeScript in `webpack.config.ts`:
    webpack -c ./webpack.config.ts
    ```
 
-   Will attempt to load the configuration using Node.js's built-in [type-stripping](https://nodejs.org/api/typescript.html#type-stripping), and then attempt to load the configuration file using `interpret` and `rechoir` (in this case you need to install `tsx` or another tool). Node.js strips types by default starting with v22.18.0.
+   Will attempt to load the configuration using Node.js's built-in [type-stripping](https://nodejs.org/api/typescript.html#type-stripping), and then attempt to load the configuration file using `interpret` and `rechoir` (in this case you need to install `tsx` or another tool). Node.js strips types by default starting with v22.18.0 (v23.6.0 on the 23.x line).
 
 2. **Using custom `--import`/`--require` for Node.js:**
 

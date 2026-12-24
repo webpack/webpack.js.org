@@ -109,16 +109,16 @@ We support configuration in both `CommonJS` and `ESM` format.
 
 What else you need depends on the version of Node.js:
 
-| Node.js          | What is needed                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| 22.18.0 or later | Nothing, Node.js [strips the types](https://nodejs.org/api/typescript.html#type-stripping) itself         |
-| Below 22.18.0    | A loader such as [`tsx`](https://tsx.is/), which `webpack-cli` finds once it is installed in your project |
+| Node.js                              | What is needed                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| 22.18.0 or later, except 23.0 – 23.5 | Nothing, Node.js [strips the types](https://nodejs.org/api/typescript.html#type-stripping) itself         |
+| Below 22.18.0, and 23.0 – 23.5       | A loader such as [`tsx`](https://tsx.is/), which `webpack-cli` finds once it is installed in your project |
 
 ```bash
 npm install --save-dev tsx
 ```
 
-Node.js strips only erasable syntax. A configuration that uses syntax which requires code generation, such as `enum` declarations or parameter properties, needs `tsx` on every version of Node.js.
+Node.js strips only erasable syntax. A configuration that uses syntax which requires code generation, such as `enum` declarations or parameter properties, needs `tsx` on every version of Node.js. The same applies to imports through [`paths`](https://www.typescriptlang.org/tsconfig#paths) from `tsconfig.json`, which Node.js ignores.
 
 ### Using ts-node
 
