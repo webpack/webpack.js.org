@@ -3,6 +3,12 @@ import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 
+// Import Utilities
+import {
+  clearPendingAnchor,
+  focusPendingAnchor,
+} from "../../utilities/pendingAnchorFocus.js";
+
 // Import Components
 import TopBarAd from "../CarbonAd/TopBar.jsx";
 import Contributors from "../Contributors/Contributors.jsx";
@@ -67,6 +73,7 @@ export default function Page(props) {
         // CSS selectors cannot start with a digit (e.g. #11-in-scope is invalid)
         if (document.getElementById(hash.slice(1))) {
           document.getElementById(hash.slice(1)).scrollIntoView();
+          focusPendingAnchor();
         } else {
           // 2. dynamic loaded content
           // we need to observe the dom change to tell if hash exists
@@ -74,6 +81,7 @@ export default function Page(props) {
             const element = document.getElementById(hash.slice(1));
             if (element) {
               element.scrollIntoView();
+              focusPendingAnchor();
               observer.disconnect();
             }
           });
@@ -85,6 +93,7 @@ export default function Page(props) {
         }
       } else {
         window.scrollTo(0, 0);
+        clearPendingAnchor();
       }
     }
     return () => {
