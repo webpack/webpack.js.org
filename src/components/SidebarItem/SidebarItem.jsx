@@ -1,9 +1,13 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import ChevronRightIcon from "../../styles/icons/chevron-right.svg";
 import BarIcon from "../../styles/icons/vertical-bar.svg";
 import list2Tree from "../../utilities/list2Tree/index.js";
+import {
+  focusAnchorTarget,
+  requestAnchorFocus,
+} from "../../utilities/pendingAnchorFocus.js";
 
 /**
  * Checks whether the sidebar item should be expanded
@@ -29,47 +33,28 @@ function generateAnchorURL(url, anchor) {
 }
 
 /**
- * Move keyboard focus to the heading a sidebar anchor points at.
+ * Whether an anchor link points at the page that is already open.
  *
- * Markdown headings are not focusable on their own, so the target is given
- * `tabindex="-1"` before it is focused. Without this the browser leaves focus
- * on the sidebar link, and keyboard and screen reader users lose their place
- * on the page after the jump.
- *
- * @param {string} id - The id of the anchor to focus
- * @returns {boolean} Whether a target was found and focused
+ * @param {string} url - The sidebar item URL
+ * @param {string} currentPath - The pathname of the page on screen
+ * @returns {boolean}
  */
-function focusAnchorTarget(id) {
-  if (!id) {
-    return false;
-  }
+function isSamePage(url, currentPath) {
+  const normalize = (path) => path.replace(/\/+$/, "");
 
-  const element = document.getElementById(id);
-
-  if (!element) {
-    return false;
-  }
-
-  // The id can also sit on a span inside the heading, so prefer the heading
-  const target = element.closest("h1, h2, h3, h4, h5, h6") || element;
-
-  if (!target.hasAttribute("tabindex")) {
-    target.setAttribute("tabindex", "-1");
-  }
-
-  target.focus({ preventScroll: true });
-
-  return true;
+  return normalize(url) === normalize(currentPath);
 }
 
 /**
  * Focus the heading an anchor link points at.
  *
  * @param {MouseEvent} event - The click event on the anchor link
+ * @param {string} url - The URL the anchor link points at
+ * @param {string} currentPath - The pathname of the page on screen
  * @param {string} id - The id of the anchor to focus
  * @returns {void}
  */
-function handleAnchorClick(event, id) {
+function handleAnchorClick(event, url, currentPath, id) {
   // Modified clicks open the link somewhere else, so leave focus where it is
   if (
     event.defaultPrevented ||
@@ -82,15 +67,13 @@ function handleAnchorClick(event, id) {
     return;
   }
 
-  if (focusAnchorTarget(id)) {
+  if (isSamePage(url, currentPath) && focusAnchorTarget(id)) {
     return;
   }
 
-  // The page content can still be loading; Page.jsx scrolls to the target once
-  // it arrives, so focus it again after the route change has been handled
-  setTimeout(() => {
-    focusAnchorTarget(id);
-  }, 0);
+  // The heading belongs to another page, or its content has not rendered yet:
+  // Page.jsx focuses it once the destination content is on screen
+  requestAnchorFocus(id);
 }
 
 function scrollTop(event) {
@@ -107,7 +90,7 @@ function scrollTop(event) {
   }
 }
 
-function Anchors({ anchors, url }) {
+function Anchors({ anchors, url, currentPath }) {
   return (
     <ul className="relative hidden flex-[0_0_100%] flex-wrap my-[0.35em] pl-6 overflow-hidden list-none leading-[19px] before:content-[''] before:absolute before:h-[calc(100%-0.6em)] before:top-0 before:left-6 before:border-l before:border-dashed before:border-[#777676] group-data-[open]/item:flex">
       {anchors.map((anchor) => (
@@ -119,11 +102,19 @@ function Anchors({ anchors, url }) {
           <NavLink
             to={generateAnchorURL(url, anchor)}
             className="text-[#2b3a42] hover:text-[#175d96] dark:text-[#b8b8b8] dark:hover:text-[#82b7f6]"
-            onClick={(event) => handleAnchorClick(event, anchor.id)}
+            onClick={(event) =>
+              handleAnchorClick(event, url, currentPath, anchor.id)
+            }
           >
             {anchor.title2}
           </NavLink>
-          {anchor.children && <Anchors anchors={anchor.children} url={url} />}
+          {anchor.children && (
+            <Anchors
+              anchors={anchor.children}
+              url={url}
+              currentPath={currentPath}
+            />
+          )}
         </li>
       ))}
     </ul>
@@ -133,6 +124,7 @@ function Anchors({ anchors, url }) {
 Anchors.propTypes = {
   anchors: PropTypes.array.isRequired,
   url: PropTypes.string.isRequired,
+  currentPath: PropTypes.string.isRequired,
 };
 
 export default function SidebarItem({ title, anchors = [], url, currentPage }) {
@@ -146,6 +138,7 @@ export default function SidebarItem({ title, anchors = [], url, currentPage }) {
     setOpen((prev) => !prev);
   }, []);
 
+  const { pathname } = useLocation();
   const filteredAnchors = anchors.filter((anchor) => anchor.level > 1);
   const tree = list2Tree(title, filteredAnchors);
 
@@ -190,7 +183,9 @@ export default function SidebarItem({ title, anchors = [], url, currentPage }) {
         {title}
       </NavLink>
 
-      {anchors.length > 0 ? <Anchors anchors={tree} url={url} /> : null}
+      {anchors.length > 0 ? (
+        <Anchors anchors={tree} url={url} currentPath={pathname} />
+      ) : null}
     </div>
   );
 }
