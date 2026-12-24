@@ -2,9 +2,13 @@
  * @jest-environment jsdom
  */
 // eslint-disable-next-line import-x/no-extraneous-dependencies
-import { describe, expect, it } from "@jest/globals";
+import { afterEach, describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import {
+  clearPendingAnchor,
+  getPendingAnchorId,
+} from "../../utilities/pendingAnchorFocus.js";
 import SidebarItem from "./SidebarItem.jsx";
 
 function renderWithRouter(ui, { route = "/" } = {}) {
@@ -18,6 +22,10 @@ describe("SidebarItem", () => {
     currentPage: "/guides/",
     anchors: [],
   };
+
+  afterEach(() => {
+    clearPendingAnchor();
+  });
 
   it("renders the title", () => {
     renderWithRouter(<SidebarItem {...defaultProps} />);
@@ -105,12 +113,15 @@ describe("SidebarItem", () => {
         level: 2,
       },
     ];
-    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />, {
+      route: "/guides/getting-started/",
+    });
 
     fireEvent.click(screen.getByRole("link", { name: "Basic Setup" }));
 
     expect(heading.getAttribute("tabindex")).toBe("-1");
     expect(document.activeElement).toBe(heading);
+    expect(getPendingAnchorId()).toBeNull();
 
     heading.remove();
   });
@@ -125,12 +136,41 @@ describe("SidebarItem", () => {
     const anchors = [
       { id: "setup", title: "Setup", title2: "Setup", level: 3 },
     ];
-    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />, {
+      route: "/guides/getting-started/",
+    });
 
     fireEvent.click(screen.getByRole("link", { name: "Setup" }));
 
     expect(heading.getAttribute("tabindex")).toBe("-1");
     expect(document.activeElement).toBe(heading);
+
+    heading.remove();
+  });
+
+  it("leaves focus to the destination page for an anchor on another page", () => {
+    const heading = document.createElement("h2");
+    heading.id = "examples";
+    document.body.append(heading);
+
+    const anchors = [
+      { id: "examples", title: "Examples", title2: "Examples", level: 2 },
+    ];
+    renderWithRouter(
+      <SidebarItem
+        {...defaultProps}
+        url="/plugins/split-chunks-plugin/"
+        currentPage="/plugins/source-map-dev-tool-plugin/"
+        anchors={anchors}
+      />,
+      { route: "/plugins/source-map-dev-tool-plugin/" },
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: "Examples" }));
+
+    expect(heading.hasAttribute("tabindex")).toBe(false);
+    expect(document.activeElement).not.toBe(heading);
+    expect(getPendingAnchorId()).toBe("examples");
 
     heading.remove();
   });
@@ -148,14 +188,19 @@ describe("SidebarItem", () => {
         level: 2,
       },
     ];
-    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />);
+    renderWithRouter(<SidebarItem {...defaultProps} anchors={anchors} />, {
+      route: "/guides/getting-started/",
+    });
+
+    const focusedBefore = document.activeElement;
 
     fireEvent.click(screen.getByRole("link", { name: "Introduction" }), {
       ctrlKey: true,
     });
 
+    expect(document.activeElement).toBe(focusedBefore);
     expect(heading.hasAttribute("tabindex")).toBe(false);
-    expect(document.activeElement).not.toBe(heading);
+    expect(getPendingAnchorId()).toBeNull();
 
     heading.remove();
   });
