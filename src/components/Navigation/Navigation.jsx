@@ -27,7 +27,16 @@ import Tooltip from "../Tooltip/Tooltip.jsx";
 // eslint-disable-next-line import-x/no-extraneous-dependencies
 import "@docsearch/css";
 
-const handleLogoClick = () => {
+const handleLogoClick = (e) => {
+  if (
+    e.button !== 0 ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey
+  ) {
+    return;
+  }
   if (location.pathname === "/" && !location.hash) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
