@@ -46,6 +46,7 @@ webpack-cli offers a variety of commands to make working with webpack easier. By
 | Command                     | Usage                                     | Description                                                                                        |
 | --------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | [`build`](#build)           | `build\|bundle\|b [entries...] [options]` | Run webpack (default command, can be omitted).                                                     |
+| [`complete`](#complete)     | `complete [shell]`                        | Generate shell completion scripts.                                                                 |
 | [`configtest`](#configtest) | `configtest\|t [config-path]`             | Validate a webpack configuration.                                                                  |
 | [`help`](#help)             | `help\|h [command] [option]`              | Display help for commands and options.                                                             |
 | [`info`](#info)             | `info\|i [options]`                       | Outputs information about your system.                                                             |
@@ -66,6 +67,32 @@ npx webpack build [options]
 ```bash
 npx webpack build --config ./webpack.config.js --stats verbose
 ```
+
+### Complete
+
+Generate a shell completion script for `webpack`.
+
+```bash
+npx webpack complete [shell]
+```
+
+**example**
+
+```bash
+npx webpack complete bash
+```
+
+#### Shell
+
+Shell to generate the completion script for: `bash`, `zsh`, `fish` or `powershell`.
+
+The script is printed to standard output, so hand it to the shell instead of reading it. For bash:
+
+```bash
+source <(npx webpack complete bash)
+```
+
+T> The `complete` command needs the [`@bomb.sh/tab`](https://www.npmjs.com/package/@bomb.sh/tab) package. It is an optional dependency of `webpack-cli`, so install it next to webpack: `npm install --save-dev @bomb.sh/tab`. Without it, the command stops with a message asking for the package.
 
 ### Init
 
