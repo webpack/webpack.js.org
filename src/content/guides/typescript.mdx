@@ -27,6 +27,8 @@ First install the TypeScript compiler and loader by running:
 npm install --save-dev typescript ts-loader
 ```
 
+W> `ts-loader` 10 requires TypeScript 7.1.2 or later and Node.js 22.12.0 or later. On older versions of Node.js, install `typescript@6` and `ts-loader@9`.
+
 Now we'll modify the directory structure & the configuration files:
 
 **project**
@@ -76,8 +78,10 @@ Now let's configure webpack to handle TypeScript:
 First, install the required dependencies:
 
 ```bash
-npm install --save-dev ts-node @types/node
+npm install --save-dev @types/node
 ```
+
+Node.js loads `webpack.config.ts` itself, starting with v22.18.0, which `webpack-cli` 8 requires. With `webpack-cli` 7 on older versions of Node.js, also install `tsx`.
 
 **webpack.config.ts**
 
@@ -157,26 +161,30 @@ There are 3 ways to use TypeScript in `webpack.config.ts`:
    webpack -c ./webpack.config.ts
    ```
 
-   Will attempt to load the configuration using Node.js's built-in [type-stripping](https://nodejs.org/api/typescript.html#type-stripping), and then attempt to load the configuration file using `interpret` and `rechoir` (in this case you need to install `tsx` or `ts-node` or other tools).
+   Node.js loads the configuration with its built-in [type stripping](https://nodejs.org/api/typescript.html#type-stripping), which is enabled by default starting with v22.18.0 (v23.6.0 on the 23.x line). It supports only [erasable syntax](/configuration/configuration-languages/#typescript).
 
 2. **Using custom `--import`/`--require` for Node.js:**
 
+   Use a loader when the configuration has syntax that Node.js can't strip, such as `enum`.
+
    ```bash
-   NODE_OPTIONS='--import=tsx --no-experimental-strip-types'  webpack -c ./webpack.config.ts
+   NODE_OPTIONS='--import=tsx' webpack -c ./webpack.config.ts
    ```
 
+   With TypeScript 6 or older you can also use `ts-node`:
+
    ```bash
-   NODE_OPTIONS='--require=ts-node/register --no-experimental-strip-types'  webpack -c ./webpack.config.ts
+   NODE_OPTIONS='--require=ts-node/register' webpack -c ./webpack.config.ts
    ```
 
-   > The `--no-experimental-strip-types` flag is required starting with Node.js version 22.7.0.
+   > `ts-node` 10 does not support TypeScript 7. `ts-node/register` doesn't load `webpack.config.ts` in a project with `"type": "module"` in `package.json`. Use `tsx` there, or write a CommonJS `webpack.config.cts`.
 
-3. **Using built-in Node.js transform types feature for Node.js ≥ v22.7.0:**
+3. **Using built-in Node.js transform types feature for Node.js ≥ v22.7.0 and < v26:**
 
-   To enable the transformation of non erasable TypeScript syntax, which requires JavaScript code generation, such as enum declarations, parameter properties.
+   To enable the transformation of non erasable TypeScript syntax, which requires JavaScript code generation, such as enum declarations, parameter properties. Node.js 26 does not accept this flag, use `tsx` there.
 
    ```bash
-   NODE_OPTIONS='--experimental-transform-types' webpack --disable-interpret -c ./webpack.config.ts
+   NODE_OPTIONS='--experimental-transform-types' webpack -c ./webpack.config.ts
    ```
 
 ## TypeScript Path Aliases

@@ -35,7 +35,7 @@ For proper usage and easier distribution of this configuration, webpack can be c
 
 Read the [installation guide](/guides/installation) if you don't already have webpack and CLI installed.
 
-W> `webpack-cli` v7.0.0+ requires node >= v20.9.0, `webpack >= v5.101.0`, and `webpack-dev-server >= v5.0.0`.
+W> `webpack-cli` v8.0.0+ requires node >= v22.18.0, `webpack >= v5.112.0`, and `webpack-dev-server >= v6.2.0`. To update from version 7, read the [migration guide](https://github.com/webpack/webpack-cli/blob/main/MIGRATION.md).
 
 W> If you want to run webpack using `npx` please make sure you have `webpack-cli` installed.
 
@@ -50,7 +50,7 @@ webpack-cli offers a variety of commands to make working with webpack easier. By
 | [`configtest`](#configtest) | `configtest\|t [config-path]`             | Validate a webpack configuration.                                                                  |
 | [`help`](#help)             | `help\|h [command] [option]`              | Display help for commands and options.                                                             |
 | [`info`](#info)             | `info\|i [options]`                       | Outputs information about your system.                                                             |
-| [`serve`](#serve)           | `serve\|server\|s [options]`              | Run the `webpack-dev-server`.                                                                      |
+| [`serve`](#serve)           | `serve\|server\|s [entries...] [options]` | Run the `webpack-dev-server`.                                                                      |
 | [`version`](#version)       | `version\|v [options]`                    | Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages. |
 | [`watch`](#watch)           | `watch\|w [entries...] [options]`         | Run webpack and watch for files changes.                                                           |
 
@@ -137,7 +137,15 @@ To generate a project without questions. When enabled, the default answer for ea
 - `--template=default` - Default template with basic configuration.
 - `--template=react` - Template with React configuration.
 - `--template=vue` - Template with Vue configuration.
-- `--template=svelte` - Template with Svelte configuration.`
+- `--template=svelte` - Template with Svelte configuration.
+
+#### Supported Node.js versions
+
+`create-webpack-app` v3.0.0+ requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`. Generated projects require Node.js 22.18.0 or later. TypeScript projects do not support Node.js 23.0 – 23.5, which does not load `webpack.config.ts` by default.
+
+#### TypeScript versions
+
+Generated TypeScript projects use the latest `typescript`, and the latest `ts-loader` if you choose it.
 
 ### Loader
 
@@ -256,7 +264,7 @@ Path to your webpack configuration file. Defaults to `./webpack.config.js`.
 Run the webpack dev server.
 
 ```bash
-npx webpack serve [options]
+npx webpack serve [entries...] [options]
 ```
 
 **example**
@@ -265,7 +273,7 @@ npx webpack serve [options]
 npx webpack serve --static --open
 ```
 
-T> See the [full list of options for `webpack serve` command](https://github.com/webpack/webpack-cli/blob/master/SERVE-OPTIONS-v4.md) and [related documentation for webpack-dev-server](/configuration/dev-server).
+T> See the [full list of options for `webpack serve` command](https://github.com/webpack/webpack-cli/blob/master/SERVE-OPTIONS-v6.md) and [related documentation for webpack-dev-server](/configuration/dev-server).
 
 ### Watch
 
@@ -306,7 +314,6 @@ By default webpack ships with the following flags:
 | `--mode`                                | string          | Defines the mode to pass to webpack                                       |
 | [`--version, -v`](#version)             | boolean         | Get current version                                                       |
 | `--stats`                               | boolean, string | It instructs webpack on how to treat the stats                            |
-| `--disable-interpret`                   | boolean         | Disable interpret for loading the config file.                            |
 | `--fail-on-warnings`                    | boolean         | Stop webpack-cli process with non-zero exit code on warnings from webpack |
 | [`--analyze`](#analyzing-bundle)        | boolean         | It invokes `webpack-bundle-analyzer` plugin to get bundle information     |
 | [`--extends, -e`](#extends)             | string[]        | Extend an existing configuration                                          |
@@ -440,7 +447,7 @@ This is the lookup priority in increasing order
 '.webpack/webpackfile',
 ```
 
-Each base name is resolved against the supported extensions — JavaScript and TypeScript variants (`.js`, `.mjs`, `.cjs`, `.ts`, `.cts`, `.mts`), other supported languages such as `.coffee`, and, since webpack-cli 7.1.0, the [data formats](/configuration/configuration-languages/#data-formats-json5-yaml-and-toml) `.json5`, `.yaml`/`.yml` and `.toml`.
+Each base name is resolved against the supported extensions — JavaScript and TypeScript variants (`.js`, `.mjs`, `.cjs`, `.ts`, `.cts`, `.mts`), files that need a [loader](/configuration/configuration-languages/#using-a-loader) such as `.coffee`, and, since webpack-cli 7.1.0, the [data formats](/configuration/configuration-languages/#data-formats-json5-yaml-and-toml) `.json5`, `.yaml`/`.yml` and `.toml`.
 
 ## Common Options
 
@@ -576,6 +583,8 @@ You can extend existing webpack configurations with the help of `--extends`:
 ```bash
 npx webpack --extends ./base.webpack.config.js
 ```
+
+A relative path passed with `--extends` is always resolved from the current working directory.
 
 Read more about it in [extending configurations](/configuration/extending-configurations/).
 
@@ -758,15 +767,16 @@ WEBPACK_PACKAGE=webpack-5 npx webpack
 
 ### TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for ./webpack.config.ts
 
-You might encounter this error in the case of using native ESM in TypeScript (i.e. `type: "module"` in `package.json`).
+Node.js reports this error when it doesn't strip types and no loader handles the file. It happens with `webpack-cli` 7 and older on Node.js below 22.18.0, for example when a project with `type: "module"` in `package.json` uses `ts-node`, and with any version of `webpack-cli` on Node.js 23.0 – 23.5.
 
-`webpack-cli` supports configuration in both `CommonJS` and `ESM` format, at first it tries to load a configuration using `import()`, once it fails it would try to load the configuration using `require()`.
-However, the `import()` method won't work with `ts-node` without [loader hooks](https://nodejs.org/api/esm.html#esm_experimental_loaders) enabled (described at [`TypeStrong/ts-node#1007`](https://github.com/TypeStrong/ts-node/issues/1007)).
+To fix it, do one of the following:
 
-To fix the error above use the following command:
+- Update Node.js to 22.18.0 or later, except 23.0 – 23.5. It loads TypeScript files itself, if they use only [erasable syntax](/configuration/configuration-languages/#typescript).
+- Install `tsx` and register it, which also supports other syntax such as `enum`:
 
-```bash
-NODE_OPTIONS="--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));" npx webpack --entry ./src/index.js --mode production
-```
+  ```bash
+  npm install --save-dev tsx
+  NODE_OPTIONS="--import=tsx" npx webpack
+  ```
 
 For more information, see our documentation on [writing a webpack configuration in `TypeScript`](/configuration/configuration-languages/#typescript).

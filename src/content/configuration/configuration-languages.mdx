@@ -1,6 +1,6 @@
 ---
 title: Configuration Languages
-description: Author a webpack config in TypeScript, Babel, CoffeeScript, JSON or ESM instead of plain CommonJS JavaScript.
+description: Author a webpack config in TypeScript, JSON5, YAML, TOML or ESM, or in any language with a Node.js loader.
 sort: 2
 contributors:
   - piouson
@@ -18,7 +18,16 @@ contributors:
   - snitin315
 ---
 
-Webpack accepts configuration files written in multiple programming and data languages, so you can author your config in whichever format suits your project — JavaScript, TypeScript, CoffeeScript, or a plain data file like JSON5, YAML or TOML.
+Webpack accepts configuration files written in multiple programming and data languages, so you can author your config in whichever format suits your project:
+
+| Configuration                                          | What is needed                                                                     |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `.js`, `.mjs`, `.cjs`, `.json`                         | Nothing                                                                            |
+| `.ts`, `.mts`, `.cts`                                  | Nothing, if the file uses only [erasable syntax](#typescript). Otherwise, a loader |
+| `.json5`, `.yaml`, `.yml`, `.toml`                     | The [parser package](#data-formats-json5-yaml-and-toml)                            |
+| `.jsx`, `.tsx`, `.coffee` and other compiled languages | A [loader](#using-a-loader) that you register                                      |
+
+W> This page describes `webpack-cli` 8. Version 7 and older search for an installed loader, such as `tsx`, `ts-node`, `@babel/register` 7 or `coffeescript`, and register it for you.
 
 ## defineConfig
 
@@ -52,7 +61,7 @@ module.exports = defineConfig((env, argv) => ({
 To write the webpack configuration in [TypeScript](https://www.typescriptlang.org/), you would first install the necessary dependencies, i.e., TypeScript and the relevant type definitions from the [DefinitelyTyped](https://definitelytyped.org/) project:
 
 ```bash
-npm install --save-dev typescript ts-node @types/node
+npm install --save-dev typescript @types/node
 # and, if using webpack-dev-server < v4.7.0
 npm install --save-dev @types/webpack-dev-server
 ```
@@ -107,11 +116,33 @@ The above sample assumes version >= 2.7 or newer of TypeScript is used with the 
 
 We support configuration in both `CommonJS` and `ESM` format.
 
-Starting with v22.18.0 Node.js supports built-in [type stripping](https://nodejs.org/api/typescript.html#type-stripping), so the additional settings described below are only required for older versions.
+Node.js [strips the types](https://nodejs.org/api/typescript.html#type-stripping) itself, so you don't need a loader. It doesn't compile TypeScript and doesn't read `tsconfig.json`, so some syntax has to change:
 
-> To enable the transformation of non erasable TypeScript syntax, which requires JavaScript code generation, such as enum declarations, parameter properties use the flag [--experimental-transform-types](https://nodejs.org/api/cli.html#experimental-transform-types).
+| Not supported                                                            | Use instead                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `import { Configuration } from "webpack"`                                | `import type { Configuration } from "webpack"`         |
+| `import base from "./base"`                                              | `import base from "./base.ts"`                         |
+| `enum Mode { Development = "development" }`                              | `const Mode = { Development: "development" } as const` |
+| `import webpack = require("webpack")`                                    | `import webpack from "webpack"`                        |
+| Imports through [`paths`](https://www.typescriptlang.org/tsconfig#paths) | Relative imports                                       |
 
-If you are using an older version of Node.js that does not support the `typescript` format, or want to set `module` in `compilerOptions` in `tsconfig.json` to `commonjs` there are four solutions to this issue:
+Set [`erasableSyntaxOnly`](https://www.typescriptlang.org/tsconfig#erasableSyntaxOnly) and [`verbatimModuleSyntax`](https://www.typescriptlang.org/tsconfig#verbatimModuleSyntax) in `tsconfig.json` to make TypeScript report most of these. The [migration guide](https://github.com/webpack/webpack-cli/blob/main/MIGRATION.md#typescript) lists the changes for CommonJS configurations too.
+
+To keep the syntax that Node.js doesn't support, [register a loader](#using-a-loader) such as [`tsx`](https://tsx.is/).
+
+W> Node.js 23.0 – 23.5 doesn't strip types by default. Update Node.js or register a loader.
+
+### webpack-cli 7 and older
+
+`webpack-cli` 7 supports Node.js 20.9.0 and later. On Node.js below 22.18.0 install `tsx`, which `webpack-cli` 7 finds itself:
+
+```bash
+npm install --save-dev tsx
+```
+
+W> `ts-node` 10 does not support TypeScript 7. Use `tsx` instead, or keep TypeScript 6 or older.
+
+If you load the configuration with `ts-node` and `module` in your `tsconfig.json` is not `CommonJS`, Node.js can fail with `Unknown file extension ".ts"`. There are four solutions to this issue:
 
 - Modify `tsconfig.json`.
 - Modify `tsconfig.json` and add settings for `ts-node`.
@@ -182,100 +213,44 @@ Then set the environment variable `TS_NODE_PROJECT` like so:
 
 W> We had been getting reports that `TS_NODE_PROJECT` might not work with `"TS_NODE_PROJECT" unrecognized command` error. Therefore running it with `cross-env` seems to fix the issue, for more info [see this issue](https://github.com/webpack/webpack.js.org/issues/2733).
 
-## CoffeeScript
+## Using a loader
 
-Similarly, to use [CoffeeScript](https://coffeescript.org/), you would first install the necessary dependencies:
+To write the configuration in a language that Node.js can't load, install a loader for it and register the loader with `NODE_OPTIONS`:
+
+| Language                                            | Packages                                          | `NODE_OPTIONS`                    |
+| --------------------------------------------------- | ------------------------------------------------- | --------------------------------- |
+| TypeScript with syntax that Node.js doesn't support | `tsx`                                             | `--import=tsx`                    |
+| The same, with TypeScript 6 or older                | `ts-node`                                         | `--require=ts-node/register`      |
+| JSX and other syntax compiled with Babel            | `@babel/core`, `@babel/register` and your presets | `--require=@babel/register`       |
+| [CoffeeScript](https://coffeescript.org/)           | `coffeescript`                                    | `--require=coffeescript/register` |
+
+For example, to use CoffeeScript:
 
 ```bash
 npm install --save-dev coffeescript
 ```
 
-and then proceed to write your configuration:
-
 **webpack.config.coffee**
 
 ```coffeescript
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import webpack from 'webpack'
+path = require 'path'
 
-__filename = fileURLToPath(import.meta.url)
-__dirname = path.dirname(__filename)
-
-config =
+module.exports =
   mode: 'production'
-  entry: './src/index.html'
-  experiments:
-    html: true
+  entry: './src/index.js'
   output:
-    path: path.resolve(__dirname, 'dist')
+    path: path.resolve __dirname, 'dist'
     filename: 'my-first-webpack.bundle.js'
-  module:
-    rules: [
-      {
-        test: /\.(js|jsx)$/
-        use: 'babel-loader'
-      }
-    ]
-  plugins: [
-    new webpack.ProgressPlugin()
-  ]
-
-export default config
 ```
-
-## Babel and JSX
-
-In the example below JSX (React JavaScript Markup) and Babel are used, to create a JSON configuration that webpack can understand.
-
-> Courtesy of [Jason Miller](https://twitter.com/_developit)
-
-First, install the necessary dependencies:
 
 ```bash
-npm install --save-dev babel-register jsxobj babel-preset-es2015
+NODE_OPTIONS="--require=coffeescript/register" npx webpack
 ```
 
-**.babelrc**
-
-```json
-{
-  "presets": ["es2015"]
-}
-```
-
-**webpack.config.babel.js**
-
-{/* eslint-skip */}
-
-```jsx
-import jsxobj from "jsxobj";
-
-// example of an imported plugin
-const CustomPlugin = (config) => ({
-  ...config,
-  name: "custom-plugin",
-});
-
-export default (
-  <webpack target="web" watch mode="production">
-    <entry path="src/index.js" />
-    <resolve>
-      <alias
-        {...{
-          react: "preact-compat",
-          "react-dom": "preact-compat",
-        }}
-      />
-    </resolve>
-    <plugins>
-      <CustomPlugin foo="bar" />
-    </plugins>
-  </webpack>
-);
-```
-
-W> If you are using Babel elsewhere and have `modules` set to `false`, you will have to either maintain two separate `.babelrc` files or use `const jsxobj = require('jsxobj');` and `module.exports` instead of the new `import` and `export` syntax. This is because while Node does support many new ES6 features, they don't yet support ES6 module syntax.
+- Node.js searches for the loader from the current working directory, not from the directory of the configuration.
+- `ts-node/register` doesn't load `webpack.config.ts` in a project with `"type": "module"` in `package.json`. Use `tsx` there, or write a CommonJS `webpack.config.cts`.
+- `@babel/register` uses your Babel configuration and compiles only `.js`, `.jsx`, `.es6`, `.es`, `.mjs` and `.cjs` files by default.
+- In `cmd.exe` on Windows, run `set NODE_OPTIONS=--import=tsx` before `npx webpack`.
 
 ## Data formats (JSON5, YAML and TOML)
 
