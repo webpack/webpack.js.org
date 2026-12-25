@@ -27,6 +27,12 @@ import Tooltip from "../Tooltip/Tooltip.jsx";
 // eslint-disable-next-line import-x/no-extraneous-dependencies
 import "@docsearch/css";
 
+const handleLogoClick = () => {
+  if (location.pathname === "/" && !location.hash) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};
+
 function NavigationItem({
   children,
   url,
@@ -141,7 +147,7 @@ function Navigation({ links, pathname, hash = "", toggleSidebar }) {
               className="fill-current text-white"
             />
           </button>
-          <Link to="/" className="md:mr-auto">
+          <Link to="/" className="md:mr-auto" onClick={handleLogoClick}>
             <Logo />
           </Link>
           <nav
