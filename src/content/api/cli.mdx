@@ -49,7 +49,7 @@ webpack-cli offers a variety of commands to make working with webpack easier. By
 | [`configtest`](#configtest) | `configtest\|t [config-path]`             | Validate a webpack configuration.                                                                  |
 | [`help`](#help)             | `help\|h [command] [option]`              | Display help for commands and options.                                                             |
 | [`info`](#info)             | `info\|i [options]`                       | Outputs information about your system.                                                             |
-| [`serve`](#serve)           | `serve\|server\|s [options]`              | Run the `webpack-dev-server`.                                                                      |
+| [`serve`](#serve)           | `serve\|server\|s [entries...] [options]` | Run the `webpack-dev-server`.                                                                      |
 | [`version`](#version)       | `version\|v [options]`                    | Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages. |
 | [`watch`](#watch)           | `watch\|w [entries...] [options]`         | Run webpack and watch for files changes.                                                           |
 
@@ -237,7 +237,7 @@ Path to your webpack configuration file. Defaults to `./webpack.config.js`.
 Run the webpack dev server.
 
 ```bash
-npx webpack serve [options]
+npx webpack serve [entries...] [options]
 ```
 
 **example**
