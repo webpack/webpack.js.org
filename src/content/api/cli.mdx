@@ -275,6 +275,8 @@ npx webpack serve --static --open
 
 T> See the [full list of options for `webpack serve` command](https://github.com/webpack/webpack-cli/blob/master/SERVE-OPTIONS-v6.md) and [related documentation for webpack-dev-server](/configuration/dev-server).
 
+`--hot` and `--no-hot` are options of `webpack serve` only. `webpack`, `webpack build` and `webpack watch` fail with `Unknown option '--hot'` or `Unknown option '--no-hot'`.
+
 ### Watch
 
 Run webpack and watch for files changes.
@@ -320,14 +322,13 @@ By default webpack ships with the following flags:
 
 ### Negated Flags
 
-| Flag                       | Description                                                   |
-| -------------------------- | ------------------------------------------------------------- |
-| `--no-color`               | Disables any color on the console                             |
-| `--no-hot`                 | Disables hot reloading if you have it enabled via your config |
-| `--no-stats`               | Disables any compilation stats emitted by webpack             |
-| `--no-watch`               | Do not watch for file changes                                 |
-| `--no-devtool`             | Do not generate source maps                                   |
-| `--no-watch-options-stdin` | Do not stop watching when stdin stream has ended              |
+| Flag                       | Description                                       |
+| -------------------------- | ------------------------------------------------- |
+| `--no-color`               | Disables any color on the console                 |
+| `--no-stats`               | Disables any compilation stats emitted by webpack |
+| `--no-watch`               | Do not watch for file changes                     |
+| `--no-devtool`             | Do not generate source maps                       |
+| `--no-watch-options-stdin` | Do not stop watching when stdin stream has ended  |
 
 ### Core Flags
 
