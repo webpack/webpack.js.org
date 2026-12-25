@@ -64,14 +64,17 @@ export default {
 
 ## Resolving relative paths
 
-A relative path in `extends` is resolved in this order:
+A relative path in `extends` is resolved from the directory of the configuration that declares it. For example, `configs/webpack.config.js` extends `configs/base.webpack.config.js` like this:
 
-1. From the current working directory.
-2. From the directory of the configuration that declares `extends`.
+**configs/webpack.config.js**
 
-When both files exist, `webpack-cli` uses the first one and prints a warning. The next major release of `webpack-cli` will always use the second one. Use an absolute path, as in the examples on this page, to avoid the ambiguity.
+```js
+export default {
+  extends: "./base.webpack.config.js",
+};
+```
 
-W> `webpack-cli` 7.3.3 and older look only in the current working directory.
+W> `webpack-cli` 7 looks in the current working directory first. Version 7.3.4 then tries the directory of the configuration, older versions don't. An absolute path, as in the other examples on this page, works in every version.
 
 A relative path passed with the [`--extends`](/api/cli/#extends) flag is always resolved from the current working directory.
 
