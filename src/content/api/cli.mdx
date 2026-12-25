@@ -744,8 +744,8 @@ Node.js reports this error when it doesn't strip types and no loader handles the
 
 To fix it, do one of the following:
 
-- Update Node.js to 22.18.0 or later, except 23.0 – 23.5. It loads TypeScript files itself.
-- Install `tsx` and register it:
+- Update Node.js to 22.18.0 or later, except 23.0 – 23.5. It loads TypeScript files itself, if they use only [erasable syntax](/configuration/configuration-languages/#typescript).
+- Install `tsx` and register it, which also supports other syntax such as `enum`:
 
   ```bash
   npm install --save-dev tsx

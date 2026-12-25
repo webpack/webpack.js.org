@@ -248,6 +248,7 @@ NODE_OPTIONS="--require=coffeescript/register" npx webpack
 ```
 
 - Node.js searches for the loader from the current working directory, not from the directory of the configuration.
+- `ts-node/register` doesn't load `webpack.config.ts` in a project with `"type": "module"` in `package.json`. Use `tsx` there, or write a CommonJS `webpack.config.cts`.
 - `@babel/register` uses your Babel configuration and compiles only `.js`, `.jsx`, `.es6`, `.es`, `.mjs` and `.cjs` files by default.
 - In `cmd.exe` on Windows, run `set NODE_OPTIONS=--import=tsx` before `npx webpack`.
 

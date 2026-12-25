@@ -177,7 +177,7 @@ There are 3 ways to use TypeScript in `webpack.config.ts`:
    NODE_OPTIONS='--require=ts-node/register' webpack -c ./webpack.config.ts
    ```
 
-   > `ts-node` 10 does not support TypeScript 7.
+   > `ts-node` 10 does not support TypeScript 7. `ts-node/register` doesn't load `webpack.config.ts` in a project with `"type": "module"` in `package.json`. Use `tsx` there, or write a CommonJS `webpack.config.cts`.
 
 3. **Using built-in Node.js transform types feature for Node.js ≥ v22.7.0 and < v26:**
 
