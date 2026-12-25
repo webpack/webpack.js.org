@@ -27,13 +27,13 @@ import Tooltip from "../Tooltip/Tooltip.jsx";
 // eslint-disable-next-line import-x/no-extraneous-dependencies
 import "@docsearch/css";
 
-const handleLogoClick = (e) => {
+const handleLogoClick = (event) => {
   if (
-    e.button !== 0 ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.shiftKey ||
-    e.altKey
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
   ) {
     return;
   }
