@@ -11,7 +11,6 @@ export default defineConfig({
         const supporters = JSON.parse(
           await readFile(
             new URL(
-              // eslint-disable-next-line unicorn/no-missing-local-resource -- written by `npm run fetch:supporters`
               "./src/components/Support/_supporters.json",
               import.meta.url,
             ),
