@@ -148,8 +148,6 @@ They rewrite your config, remove the old loaders and HTML plugin from `package.j
 
 The codemods cover CSS and HTML. TypeScript, static files and most of the other packages in the table are still up to you.
 
-T> If the build fails with `ERR_WEBPACK_TAG_CHUNK_NAME_CONFLICT` after the HTML codemod, delete the `<!-- webpackChunkName: "main" -->` comment it added to your template.
-
 ### Our Own JavaScript Minifier
 
 Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
