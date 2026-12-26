@@ -6,7 +6,7 @@ contributors:
   - bjohansebas
 ---
 
-{/* cspell:ignore Deen Tushar Thakur Nikhil Rajak Yuku webpackbar */}
+{/* cspell:ignore Deen Tushar Thakur Nikhil Rajak Yuku webpackbar happypack */}
 
 Another year is almost over, and webpack looks quite different from how it started! In this post we look back at 2026: how the project is doing, the features we're most excited about, and where we're going next.
 
@@ -105,29 +105,30 @@ And in `package.json`:
 
 Built-in support has been on by default since 5.109. Already have a loader for those files? Webpack keeps using it, so you can migrate one step at a time. And it isn't only about those files. These are all the packages you can say goodbye to thanks to this year's releases:
 
-| You can remove                                                                           | Use instead                                                                                             |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Styles**                                                                               |                                                                                                         |
-| `css-loader`, `style-loader`, `mini-css-extract-plugin`                                  | [Native CSS](/guides/native-css/)                                                                       |
-| `autoprefixer`, and `postcss-loader` if that's all it runs                               | [Vendor prefixes](/guides/native-css/#vendor-prefixes) for your `browserslist` target                   |
-| **Pages**                                                                                |                                                                                                         |
-| `html-loader`, `html-webpack-plugin`                                                     | [Native HTML](/guides/native-html/)                                                                     |
-| `webpack-subresource-integrity`                                                          | [`output.html.integrity`](/configuration/output/#outputhtmlintegrity)                                   |
-| `csp-html-webpack-plugin`                                                                | [`output.html.csp`](/configuration/output/#outputhtmlcsp)                                               |
-| `preload-webpack-plugin`, `resource-hints-webpack-plugin`                                | [`output.resourceHints`](/configuration/output/#outputresourcehints)                                    |
-| `favicons-webpack-plugin`, if you already have the icon files                            | [`output.html.favicon`](/configuration/output/#outputhtmlfavicon)                                       |
-| **Minification**                                                                         |                                                                                                         |
-| `terser-webpack-plugin`, `css-minimizer-webpack-plugin`, `html-minimizer-webpack-plugin` | [Built-in minification](/guides/minification/) in production mode                                       |
-| `json-minimizer-webpack-plugin`                                                          | [`minimize.json`](/guides/minification/#json), when you turn it on                                      |
-| `svgo-loader`, or `image-minimizer-webpack-plugin` for SVGs                              | [`minimize.xml`](/guides/minification/#svg-and-xml), when you turn it on                                |
-| **TypeScript**                                                                           |                                                                                                         |
-| `ts-loader`, when your code has no JSX and only uses erasable syntax                     | [Built-in TypeScript](/configuration/experiments/#experimentstypescript)                                |
-| `tsconfig-paths-webpack-plugin`                                                          | [`resolve.tsconfig`](/configuration/resolve/#resolvetsconfig)                                           |
-| **Build**                                                                                |                                                                                                         |
-| `copy-webpack-plugin`                                                                    | [`output.copy`](/configuration/output/#outputcopy)                                                      |
-| `webpack-node-externals`                                                                 | [`externalsPresets.nodeModules`](/configuration/externals/#externalspresetsnodemodules)                 |
-| `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress) |
-| `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                 |
+| You can remove                                                                           | Use instead                                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Styles**                                                                               |                                                                                                                                                 |
+| `css-loader`, `style-loader`, `mini-css-extract-plugin`                                  | [Native CSS](/guides/native-css/)                                                                                                               |
+| `autoprefixer`, and `postcss-loader` if that's all it runs                               | [Vendor prefixes](/guides/native-css/#vendor-prefixes) for your `browserslist` target                                                           |
+| **Pages**                                                                                |                                                                                                                                                 |
+| `html-loader`, `html-webpack-plugin`                                                     | [Native HTML](/guides/native-html/)                                                                                                             |
+| `webpack-subresource-integrity`                                                          | [`output.html.integrity`](/configuration/output/#outputhtmlintegrity)                                                                           |
+| `csp-html-webpack-plugin`                                                                | [`output.html.csp`](/configuration/output/#outputhtmlcsp)                                                                                       |
+| `preload-webpack-plugin`, `resource-hints-webpack-plugin`                                | [`output.resourceHints`](/configuration/output/#outputresourcehints)                                                                            |
+| `favicons-webpack-plugin`, if you already have the icon files                            | [`output.html.favicon`](/configuration/output/#outputhtmlfavicon)                                                                               |
+| **Minification**                                                                         |                                                                                                                                                 |
+| `terser-webpack-plugin`, `css-minimizer-webpack-plugin`, `html-minimizer-webpack-plugin` | [Built-in minification](/guides/minification/) in production mode                                                                               |
+| `json-minimizer-webpack-plugin`                                                          | [`minimize.json`](/guides/minification/#json), when you turn it on                                                                              |
+| `svgo-loader`, or `image-minimizer-webpack-plugin` for SVGs                              | [`minimize.xml`](/guides/minification/#svg-and-xml), when you turn it on                                                                        |
+| **TypeScript**                                                                           |                                                                                                                                                 |
+| `ts-loader`, when your code has no JSX and only uses erasable syntax                     | [Built-in TypeScript](/configuration/experiments/#experimentstypescript)                                                                        |
+| `tsconfig-paths-webpack-plugin`                                                          | [`resolve.tsconfig`](/configuration/resolve/#resolvetsconfig)                                                                                   |
+| **Build**                                                                                |                                                                                                                                                 |
+| `copy-webpack-plugin`                                                                    | [`output.copy`](/configuration/output/#outputcopy)                                                                                              |
+| `webpack-node-externals`                                                                 | [`externalsPresets.nodeModules`](/configuration/externals/#externalspresetsnodemodules)                                                         |
+| `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress)                                         |
+| `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                                                         |
+| `thread-loader`, `happypack`                                                             | [`experiments.threads`](/blog/2026-12-17-webpack-5-114/#run-loaders-on-worker-threads), still experimental and best with `babel-loader` for now |
 
 T> **Still have any of these?** Webpack replaced them before 2026, so you can drop them too: `file-loader`, `url-loader` and `raw-loader` (use [asset modules](/guides/asset-modules/)), `worker-loader` ([`new Worker()`](/guides/web-workers/)), `clean-webpack-plugin` ([`output.clean`](/configuration/output/#outputclean)), `dotenv-webpack` ([`dotenv`](/configuration/dotenv/)), `source-map-loader` ([`extractSourceMap`](/configuration/module/#ruleextractsourcemap)) and `webpack-manifest-plugin` ([`ManifestPlugin`](/plugins/manifest-plugin/)).
 
@@ -236,7 +237,7 @@ In February we shared our [plans for the year](/blog/2026-02-04-roadmap-2026/). 
 
 None of this would exist without the more than 70 people who contributed code to webpack this year. Thank you! And thank you to everyone who reported a bug, improved the documentation or answered a question.
 
-We also took part in [Google Summer of Code](/blog/2026-11-26-gsoc-2026/), where Mohamed Shams El-Deen, Tushar Thakur and Nikhil Kumar Rajak built the new documentation site that you can already [preview](https://webpack-doc-kit.vercel.app).
+We also took part in [Google Summer of Code](/blog/2026-11-26-gsoc-2026/), where Mohamed Shams El-Deen, Tushar Thakur and Nikhil Kumar Rajak built our [redesigned documentation site](#a-redesigned-website).
 
 Webpack is maintained mostly by volunteers, and our [sponsors](https://github.com/webpack/webpack?tab=readme-ov-file#sponsoring) make a real difference. If webpack helps your team, please consider joining them.
 
@@ -247,6 +248,12 @@ Webpack is maintained mostly by volunteers, and our [sponsors](https://github.co
 Build times are our main focus. Webpack now has its own parsers for JavaScript, CSS and HTML, and they follow the same philosophy as [Yuku](https://github.com/yuku-toolchain/yuku), a JavaScript and TypeScript toolchain written in Zig: keep the syntax tree in flat, compact arrays instead of creating an object for every node, and do as little work as possible for each character. Our JavaScript parser even borrows [techniques from Yuku's lexer](https://github.com/webpack/webpack/pull/21411).
 
 There is still time to save in large apps, and that's what we're working on.
+
+### A Redesigned Website
+
+Our documentation is getting a new home! The [redesigned site](https://webpack-doc-kit.vercel.app) has a new homepage and a fresh look, and its API reference is generated from webpack's own TypeScript types, so every release can update the docs by itself.
+
+It's the work of our Google Summer of Code contributors, built with the same [doc-kit](https://github.com/nodejs/doc-kit) that Node.js uses for its documentation. We plan to launch it alongside webpack 6. Take a look at the preview and [tell us what you think](https://github.com/webpack/webpack-doc-kit/issues)!
 
 ### Webpack 6
 
