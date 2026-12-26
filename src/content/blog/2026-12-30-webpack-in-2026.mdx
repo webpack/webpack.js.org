@@ -135,6 +135,21 @@ Two things to know before you delete `ts-loader`. Webpack removes the types but 
 
 T> If your `package.json` has `"type": "module"`, built-in TypeScript expects file extensions in relative imports, as webpack already does for `.js` files. To keep importing without extensions, add the rule `{ test: /\.[cm]?ts$/, resolve: { fullySpecified: false } }`.
 
+#### Let a Codemod Do the Work
+
+You don't have to migrate by hand. Update to webpack 5.112 or later, commit your changes and run our two official [codemods](https://github.com/webpack/codemods):
+
+```bash
+npx codemod @webpack/css-plugins-to-native-css
+npx codemod @webpack/html-plugins-to-native-html
+```
+
+They rewrite your config, remove the old loaders and HTML plugin from `package.json`, and add the script to your HTML template. When an option has no built-in equivalent, they leave a comment or keep your current setup, so review the diff before you merge it.
+
+The codemods cover CSS and HTML. TypeScript, static files and most of the other packages in the table are still up to you.
+
+T> If the build fails with `ERR_WEBPACK_TAG_CHUNK_NAME_CONFLICT` after the HTML codemod, delete the `<!-- webpackChunkName: "main" -->` comment it added to your template.
+
 ### Our Own JavaScript Minifier
 
 Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
