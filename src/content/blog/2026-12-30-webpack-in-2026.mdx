@@ -129,6 +129,8 @@ Built-in support has been on by default since 5.109. Already have a loader for t
 | `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress) |
 | `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                 |
 
+T> **Still have any of these?** Webpack replaced them before 2026, so you can drop them too: `file-loader`, `url-loader` and `raw-loader` (use [asset modules](/guides/asset-modules/)), `worker-loader` ([`new Worker()`](/guides/web-workers/)), `clean-webpack-plugin` ([`output.clean`](/configuration/output/#outputclean)), `dotenv-webpack` ([`dotenv`](/configuration/dotenv/)), `source-map-loader` ([`extractSourceMap`](/configuration/module/#ruleextractsourcemap)) and `webpack-manifest-plugin` ([`ManifestPlugin`](/plugins/manifest-plugin/)).
+
 Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in your editor or CI. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
 
 T> If your `package.json` has `"type": "module"`, built-in TypeScript expects file extensions in relative imports, as webpack already does for `.js` files. To keep importing without extensions, add the rule `{ test: /\.[cm]?ts$/, resolve: { fullySpecified: false } }`.
