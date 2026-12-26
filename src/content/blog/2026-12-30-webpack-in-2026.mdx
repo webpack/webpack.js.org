@@ -1,0 +1,317 @@
+---
+title: Your Webpack Config Got Shorter in 2026
+description: A look back at webpack in 2026, from built-in HTML, CSS and TypeScript to smaller bundles, and what comes next.
+sort: 20261230
+contributors:
+  - bjohansebas
+---
+
+{/* cspell:ignore Deen Tushar Thakur Nikhil Rajak Yuku webpackbar happypack */}
+
+Another year is almost over, and webpack looks quite different from how it started! In this post we look back at 2026: how the project is doing, the features we're most excited about, and where we're going next.
+
+Whether you use webpack every day or haven't touched a `webpack.config.js` in years, we hope you find something here worth trying.
+
+- [**Project Health**](#project-health)
+- [**New Features**](#new-features)
+- [**How a Larger App Benefits**](#how-a-larger-app-benefits)
+- [**Our 2026 Roadmap**](#our-2026-roadmap)
+- [**Community**](#community)
+- [**Looking Ahead**](#looking-ahead)
+
+## Project Health
+
+### Releases
+
+We started the year on webpack 5.104.1 and are ending it on 5.114.4. That's **34 releases, ten of them minor versions**, or almost one new set of features every month.
+
+### npm Downloads
+
+In the second week of January, webpack was downloaded 31 million times. In the week before Christmas, it was **78 million**, about 2.5 times as many. You can follow the numbers on [npm](https://www.npmjs.com/package/webpack).
+
+### Issues and Pull Requests
+
+We merged almost 2,900 pull requests in the webpack repository, not counting the ones opened by dependency and release bots. We also closed more issues than were opened, 363 against 290, and only 43 are open today.
+
+## New Features
+
+There were far too many to list here, so these are our favorites. Each [release post](/blog/) has the full story.
+
+### HTML, CSS and TypeScript, Built In
+
+This is the big one. In January, a TypeScript app with CSS Modules, an HTML page and a few static files needed ten development dependencies and a 31-line webpack config. Today it needs three dependencies and nine lines.
+
+Here is what changed in the config between webpack 5.104 and 5.114:
+
+```diff
+-import CopyPlugin from "copy-webpack-plugin";
+-import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
+-import HtmlWebpackPlugin from "html-webpack-plugin";
+-import MiniCssExtractPlugin from "mini-css-extract-plugin";
+-import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
+-
+ export default {
+-  entry: "./src/index.ts",
++  entry: "./src/index.html",
+   output: {
+     filename: "[name].[contenthash].js",
++    htmlFilename: "[name].html",
+     clean: true,
++    copy: "public",
+   },
+-  resolve: {
+-    extensions: [".ts", ".js"],
+-    plugins: [new TsconfigPathsPlugin()],
+-  },
+-  module: {
+-    rules: [
+-      { test: /\.ts$/, use: "ts-loader", exclude: /node_modules/ },
+-      { test: /\.css$/, use: [MiniCssExtractPlugin.loader, "css-loader"] },
+-    ],
+-  },
+-  plugins: [
+-    new HtmlWebpackPlugin({ template: "./src/index.html" }),
+-    new MiniCssExtractPlugin({ filename: "[name].[contenthash].css" }),
+-    new CopyPlugin({ patterns: ["public"] }),
+-  ],
+-  optimization: {
+-    minimizer: ["...", new CssMinimizerPlugin()],
+-  },
+ };
+```
+
+And in `package.json`:
+
+```diff
+ {
+   "devDependencies": {
+-    "copy-webpack-plugin": "^13.0.1",
+-    "css-loader": "^7.1.2",
+-    "css-minimizer-webpack-plugin": "^7.0.4",
+-    "html-webpack-plugin": "^5.6.5",
+-    "mini-css-extract-plugin": "^2.9.4",
+-    "ts-loader": "^9.5.4",
+-    "tsconfig-paths-webpack-plugin": "^4.2.0",
+     "typescript": "^5.9.3",
+-    "webpack": "^5.104.1",
+-    "webpack-cli": "^6.0.1"
++    "webpack": "^5.114.4",
++    "webpack-cli": "^8.0.0"
+   }
+ }
+```
+
+`webpack-cli` 8 needs Node.js 22.18 or later. The only change in the source is that `index.html` now points to its own script with `<script type="module" src="./index.ts"></script>`.
+
+Built-in support has been on by default since 5.109. Already have a loader for those files? Webpack keeps using it, so you can migrate one step at a time. And it isn't only about those files. These are all the packages you can say goodbye to thanks to this year's releases:
+
+| You can remove                                                                           | Use instead                                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Styles**                                                                               |                                                                                                                                                 |
+| `css-loader`, `style-loader`, `mini-css-extract-plugin`                                  | [Native CSS](/guides/native-css/)                                                                                                               |
+| `autoprefixer`, and `postcss-loader` if that's all it runs                               | [Vendor prefixes](/guides/native-css/#vendor-prefixes) for your `browserslist` target                                                           |
+| **Pages**                                                                                |                                                                                                                                                 |
+| `html-loader`, `html-webpack-plugin`                                                     | [Native HTML](/guides/native-html/)                                                                                                             |
+| `webpack-subresource-integrity`                                                          | [`output.html.integrity`](/configuration/output/#outputhtmlintegrity)                                                                           |
+| `csp-html-webpack-plugin`                                                                | [`output.html.csp`](/configuration/output/#outputhtmlcsp)                                                                                       |
+| `preload-webpack-plugin`, `resource-hints-webpack-plugin`                                | [`output.resourceHints`](/configuration/output/#outputresourcehints)                                                                            |
+| `favicons-webpack-plugin`, if you already have the icon files                            | [`output.html.favicon`](/configuration/output/#outputhtmlfavicon)                                                                               |
+| **Minification**                                                                         |                                                                                                                                                 |
+| `terser-webpack-plugin`, `css-minimizer-webpack-plugin`, `html-minimizer-webpack-plugin` | [Built-in minification](/guides/minification/) in production mode                                                                               |
+| `json-minimizer-webpack-plugin`                                                          | [`minimize.json`](/guides/minification/#json), when you turn it on                                                                              |
+| `svgo-loader`, or `image-minimizer-webpack-plugin` for SVGs                              | [`minimize.xml`](/guides/minification/#svg-and-xml), when you turn it on                                                                        |
+| **TypeScript**                                                                           |                                                                                                                                                 |
+| `ts-loader`, when your code has no JSX and only uses erasable syntax                     | [Built-in TypeScript](/configuration/experiments/#experimentstypescript)                                                                        |
+| `tsconfig-paths-webpack-plugin`                                                          | [`resolve.tsconfig`](/configuration/resolve/#resolvetsconfig)                                                                                   |
+| **Build**                                                                                |                                                                                                                                                 |
+| `copy-webpack-plugin`                                                                    | [`output.copy`](/configuration/output/#outputcopy)                                                                                              |
+| `webpack-node-externals`                                                                 | [`externalsPresets.nodeModules`](/configuration/externals/#externalspresetsnodemodules)                                                         |
+| `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress)                                         |
+| `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                                                         |
+| `thread-loader`, `happypack`                                                             | [`experiments.threads`](/blog/2026-12-17-webpack-5-114/#run-loaders-on-worker-threads), still experimental and best with `babel-loader` for now |
+| **Development**                                                                          |                                                                                                                                                 |
+| `webpack-hot-middleware`                                                                 | The [`hot` option](https://github.com/webpack/webpack-dev-middleware#hot) of `webpack-dev-middleware`                                           |
+| `eslint-webpack-plugin`, `stylelint-webpack-plugin`                                      | [`diagnostics-webpack-plugin`](#a-better-development-experience)                                                                                |
+
+T> **Still have any of these?** Webpack replaced them before 2026, so you can drop them too: `file-loader`, `url-loader` and `raw-loader` (use [asset modules](/guides/asset-modules/)), `worker-loader` ([`new Worker()`](/guides/web-workers/)), `clean-webpack-plugin` ([`output.clean`](/configuration/output/#outputclean)), `dotenv-webpack` ([`dotenv`](/configuration/dotenv/)), `source-map-loader` ([`extractSourceMap`](/configuration/module/#ruleextractsourcemap)) and `webpack-manifest-plugin` ([`ManifestPlugin`](/plugins/manifest-plugin/)).
+
+Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in CI or let [`diagnostics-webpack-plugin`](#a-better-development-experience) check them during the build. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
+
+T> If your `package.json` has `"type": "module"`, built-in TypeScript expects file extensions in relative imports, as webpack already does for `.js` files. To keep importing without extensions, add the rule `{ test: /\.[cm]?ts$/, resolve: { fullySpecified: false } }`.
+
+#### Let a Codemod Do the Work
+
+You don't have to migrate by hand. Update to webpack 5.112 or later, commit your changes and run our two official [codemods](https://github.com/webpack/codemods):
+
+```bash
+npx codemod @webpack/css-plugins-to-native-css
+npx codemod @webpack/html-plugins-to-native-html
+```
+
+They rewrite your config, remove the old loaders and HTML plugin from `package.json`, and add the script to your HTML template. When an option has no built-in equivalent, they leave a comment or keep your current setup, so review the diff before you merge it.
+
+The codemods cover CSS and HTML. TypeScript, static files and most of the other packages in the table are still up to you.
+
+### Our Own JavaScript Minifier
+
+Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
+
+How much you gain depends on your app and your machine. On 4 CPUs, a generated app with 20,000 components went from 48.64 s to 22.16 s. With many cores the difference is smaller, because Terser can spread its work across them.
+
+### Performance Hints
+
+Have you ever wondered why your bundle is so big? Webpack can now tell you. More than 30 [performance hints](/blog/2026-08-29-webpack-5-110/#performance-hints) look for duplicated packages, modules nobody uses, rules that never match and more. Turn them all on to audit your project:
+
+```js
+export default {
+  performance: {
+    hints: "warning",
+    all: true,
+  },
+};
+```
+
+Some of the checks take time, so once you've read the report, keep only the ones that matter to you.
+
+### `import.meta.glob`
+
+If you've used Vite, you'll feel at home. [`import.meta.glob`](/api/module-variables/#importmetaglob) imports every file that matches a pattern, which is handy for routes, locales or content:
+
+```js
+const pages = import.meta.glob("./pages/*.js");
+// {
+//   "./pages/about.js": () => import("./pages/about.js"),
+//   "./pages/home.js": () => import("./pages/home.js"),
+// }
+```
+
+### One Bundle for Every Runtime
+
+With the [`universal` target](/configuration/target/#universal), a single bundle runs in browsers, web workers, Node.js and Electron:
+
+```js
+export default {
+  target: "universal",
+};
+```
+
+Building only for Deno or Bun? Each one has [its own target](/blog/2026-06-25-webpack-5-108/#bun-and-deno-targets) too. `target: "deno"` and `target: "bun"` output ES modules and leave the runtime's built-in modules out of your bundle, along with imports such as `npm:` and `jsr:` in Deno.
+
+You can also run webpack itself on Deno and Bun. Our test suite now runs on both, and we fixed several compatibility problems along the way.
+
+ES module output, which all three targets rely on, is now [stable](/configuration/output/#outputmodule).
+
+### Server-Side Rendering
+
+Rendering your app on a server? Two additions help the page arrive with its styles already in place. [`SSRManifestPlugin`](/plugins/ssr-manifest-plugin/) lists the scripts and stylesheets each module needs, so your server can add the right tags. And [`__webpack_css_server_styles__`](/api/module-variables/#__webpack_css_server_styles__-webpack-specific) gives you the CSS collected during the render, ready to go inside a `<style>` tag.
+
+### Less Code to Ship
+
+Some of our favorite changes are the ones you never notice. Webpack now [inlines small constants across modules](/configuration/optimization/#optimizationinlineexports) and drops the code they turn off, along with anything only that code imports. Tree shaking also follows more CommonJS patterns.
+
+And if you import one component from an `index.js` that re-exports a hundred, webpack no longer builds the other ninety-nine when the file has no side effects.
+
+### A Better Development Experience
+
+The tools around webpack had a big year too.
+
+**Starting a project** takes one command. [`create-webpack-app`](https://www.npmjs.com/package/create-webpack-app) has templates for React, Vue, Svelte and plain JavaScript or TypeScript, and the projects it creates already use the built-in HTML and CSS support:
+
+```bash
+npx create-webpack-app
+```
+
+**Writing your config** is easier with [`defineConfig`](/configuration/configuration-languages/#defineconfig), which gives you autocomplete and type checking in your editor. And if you prefer TypeScript, `webpack-cli` 8 loads this file with nothing else to install:
+
+```ts
+// webpack.config.ts
+import webpack from "webpack";
+
+export default webpack.defineConfig({
+  entry: "./src/index.html",
+});
+```
+
+**Running it locally** got simpler. [`webpack-dev-server` 6](https://github.com/webpack/webpack-dev-server/releases/tag/v6.0.0) can be added to your config like any other plugin, and it moved to Express 5 and native ES modules. If you have your own server, `webpack-dev-middleware` 8 now does the job of `webpack-hot-middleware` as well, including hot updates and the error overlay. Here is the [migration guide](https://github.com/webpack/webpack-dev-middleware/blob/main/migration-from-webpack-hot-middleware.md).
+
+**Catching mistakes** now takes a single plugin. [`diagnostics-webpack-plugin`](https://github.com/webpack/diagnostics-webpack-plugin) runs ESLint, Stylelint, oxlint, Biome and the TypeScript type checker during the build:
+
+```js
+import DiagnosticsPlugin from "diagnostics-webpack-plugin";
+
+export default {
+  plugins: [new DiagnosticsPlugin({ checks: ["typescript", "eslint"] })],
+};
+```
+
+## How a Larger App Benefits
+
+A small example is nice, but what about a real project? We tried [`react-dashboard`](https://github.com/rstackjs/build-tools-performance/tree/main/cases/react-dashboard), a generated React app from a public benchmark, with 60 lazy routes and more than 24,000 modules of its own.
+
+We built it with webpack 5.104.1 and a typical January setup, with 5.114.4 and that same config, and with 5.114.4 using the built-in HTML, CSS and TypeScript support. SWC compiles the JSX in all three.
+
+| Production build    | 5.104.1 | 5.114.4, same config | 5.114.4, built-in support |
+| ------------------- | ------- | -------------------- | ------------------------- |
+| Build without cache | 29.2 s  | 27.0 s               | 25.4 s                    |
+| Build with cache    | 7.7 s   | 7.8 s                | 6.8 s                     |
+| Peak memory         | 8.5 GiB | 8.3 GiB              | 7.1 GiB                   |
+| JS and CSS, gzipped | 1.32 MB | 1.23 MB              | 1.17 MB                   |
+
+Just updating makes the output 6% smaller. Moving to the built-in support brings that to 11%, and cuts build time without a cache by 13% and peak memory by 17%. So a shorter config isn't only nicer to read!
+
+These are medians of five runs, and your results will vary. We ran them with Node.js 26.15.1 on an Intel Core i7-14650HX (16 cores, 24 threads), using Ubuntu 26.04 on WSL2 with 16 GB of memory and the project files on a RAM disk.
+
+## Our 2026 Roadmap
+
+In February we shared our [plans for the year](/blog/2026-02-04-roadmap-2026/). How did we do?
+
+| Goal                                        | Status                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| CSS Modules without plugins                 | Done                                                                      |
+| HTML entry points without plugins           | Done                                                                      |
+| A universal target                          | Done                                                                      |
+| Support for Deno, Bun and the browser       | Done, with the `deno`, `bun` and `universal` targets                      |
+| Lazy barrel optimization                    | Done                                                                      |
+| One minimizer plugin for every asset type   | Done, in [`minimizer-webpack-plugin`](/plugins/minimizer-webpack-plugin/) |
+| TypeScript without loaders                  | Done, except for JSX                                                      |
+| `webpack-dev-server` as a plugin            | Done, in version 6                                                        |
+| One package for the dev and hot middlewares | Done, in `webpack-dev-middleware` 8                                       |
+| An error overlay other tools can reuse      | Done, in `webpack-dev-middleware` 8                                       |
+| A simpler CLI with fewer packages           | Done                                                                      |
+| A multithreading API                        | Experimental since 5.114                                                  |
+| Documentation generated from webpack types  | In progress, [try the preview](https://webpack-doc-kit.vercel.app)        |
+| Webpack 6                                   | In progress                                                               |
+
+We'll do the same next year: we'll publish a roadmap for 2027 with what we plan to work on.
+
+## Community
+
+None of this would exist without the more than 70 people who contributed code to webpack this year. Thank you! And thank you to everyone who reported a bug, improved the documentation or answered a question.
+
+We also took part in [Google Summer of Code](/blog/2026-11-26-gsoc-2026/), where Mohamed Shams El-Deen, Tushar Thakur and Nikhil Kumar Rajak built our [redesigned documentation site](#a-redesigned-website).
+
+Webpack is maintained mostly by volunteers, and our [sponsors](https://github.com/webpack/webpack?tab=readme-ov-file#sponsoring) make a real difference. If webpack helps your team, please consider joining them.
+
+## Looking Ahead
+
+### Faster Builds
+
+Build times are our main focus. Webpack now has its own parsers for JavaScript, CSS and HTML, and they follow the same philosophy as [Yuku](https://github.com/yuku-toolchain/yuku), a JavaScript and TypeScript toolchain written in Zig: keep the syntax tree in flat, compact arrays instead of creating an object for every node, and do as little work as possible for each character. Our JavaScript parser even borrows [techniques from Yuku's lexer](https://github.com/webpack/webpack/pull/21411).
+
+There is still time to save in large apps, and that's what we're working on.
+
+### A Redesigned Website
+
+Our documentation is getting a new home! The [redesigned site](https://webpack-doc-kit.vercel.app) has a new homepage and a fresh look, and its API reference is generated from webpack's own TypeScript types, so every release can update the docs by itself.
+
+It's the work of our Google Summer of Code contributors, built with the same [doc-kit](https://github.com/nodejs/doc-kit) that Node.js uses for its documentation. We plan to launch it in early 2027. Take a look at the preview and [tell us what you think](https://github.com/webpack/webpack-doc-kit/issues)!
+
+### Webpack 6
+
+The built-in support you can use today is the base for webpack 6. Want to get ready? Start with the [native CSS](/guides/native-css/#migration-guide) and [native HTML](/guides/native-html/) guides.
+
+### Tell Us What You Think
+
+We're running a [survey about how you use webpack](https://docs.google.com/forms/d/e/1FAIpQLSdx71RrfYDtz1Dsip6uib6N60mcCSDmnvEl4sayqM5qTK-r5g/viewform). It takes 5 to 8 minutes, it's anonymous unless you leave your email, and critical feedback is as useful as praise. If you moved to another tool, we'd like to hear why.
+
+Thank you for building with webpack. See you in 2027!
