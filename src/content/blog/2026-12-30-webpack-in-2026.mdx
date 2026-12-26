@@ -6,7 +6,7 @@ contributors:
   - bjohansebas
 ---
 
-{/* cspell:ignore Deen Tushar Thakur Nikhil Rajak Yuku */}
+{/* cspell:ignore Deen Tushar Thakur Nikhil Rajak Yuku webpackbar */}
 
 Another year is almost over, and webpack looks quite different from how it started! In this post we look back at 2026: how the project is doing, the features we're most excited about, and where we're going next.
 
@@ -103,16 +103,31 @@ And in `package.json`:
 
 The only change in the source is that `index.html` now points to its own script with `<script type="module" src="./index.ts"></script>`.
 
-Built-in support has been on by default since 5.109. Already have a loader for those files? Webpack keeps using it, so you can migrate one step at a time. These are the packages you can say goodbye to:
+Built-in support has been on by default since 5.109. Already have a loader for those files? Webpack keeps using it, so you can migrate one step at a time. And it isn't only about those files. These are all the packages you can say goodbye to thanks to this year's releases:
 
-| You can remove                                                       | Use instead                                                              |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `css-loader`, `style-loader`, `mini-css-extract-plugin`              | [Native CSS](/guides/native-css/)                                        |
-| `html-loader`, `html-webpack-plugin`                                 | [Native HTML](/guides/native-html/)                                      |
-| `css-minimizer-webpack-plugin`, `html-minimizer-webpack-plugin`      | Built-in minification in production mode                                 |
-| `ts-loader`, when your code has no JSX and only uses erasable syntax | [Built-in TypeScript](/configuration/experiments/#experimentstypescript) |
-| `tsconfig-paths-webpack-plugin`                                      | [`resolve.tsconfig`](/configuration/resolve/#resolvetsconfig)            |
-| `copy-webpack-plugin`, for copying static files                      | [`output.copy`](/configuration/output/#outputcopy)                       |
+| You can remove                                                                           | Use instead                                                                                             |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Styles**                                                                               |                                                                                                         |
+| `css-loader`, `style-loader`, `mini-css-extract-plugin`                                  | [Native CSS](/guides/native-css/)                                                                       |
+| `autoprefixer`, and `postcss-loader` if that's all it runs                               | [Vendor prefixes](/guides/native-css/#vendor-prefixes) for your `browserslist` target                   |
+| **Pages**                                                                                |                                                                                                         |
+| `html-loader`, `html-webpack-plugin`                                                     | [Native HTML](/guides/native-html/)                                                                     |
+| `webpack-subresource-integrity`                                                          | [`output.html.integrity`](/configuration/output/#outputhtmlintegrity)                                   |
+| `csp-html-webpack-plugin`                                                                | [`output.html.csp`](/configuration/output/#outputhtmlcsp)                                               |
+| `preload-webpack-plugin`, `resource-hints-webpack-plugin`                                | [`output.resourceHints`](/configuration/output/#outputresourcehints)                                    |
+| `favicons-webpack-plugin`, if you already have the icon files                            | [`output.html.favicon`](/configuration/output/#outputhtmlfavicon)                                       |
+| **Minification**                                                                         |                                                                                                         |
+| `terser-webpack-plugin`, `css-minimizer-webpack-plugin`, `html-minimizer-webpack-plugin` | [Built-in minification](/guides/minification/) in production mode                                       |
+| `json-minimizer-webpack-plugin`                                                          | [`minimize.json`](/guides/minification/#json), when you turn it on                                      |
+| `svgo-loader`, or `image-minimizer-webpack-plugin` for SVGs                              | [`minimize.xml`](/guides/minification/#svg-and-xml), when you turn it on                                |
+| **TypeScript**                                                                           |                                                                                                         |
+| `ts-loader`, when your code has no JSX and only uses erasable syntax                     | [Built-in TypeScript](/configuration/experiments/#experimentstypescript)                                |
+| `tsconfig-paths-webpack-plugin`                                                          | [`resolve.tsconfig`](/configuration/resolve/#resolvetsconfig)                                           |
+| **Build**                                                                                |                                                                                                         |
+| `copy-webpack-plugin`                                                                    | [`output.copy`](/configuration/output/#outputcopy)                                                      |
+| `webpack-node-externals`                                                                 | [`externalsPresets.nodeModules`](/configuration/externals/#externalspresetsnodemodules)                 |
+| `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress) |
+| `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                 |
 
 Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in your editor or CI. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
 
