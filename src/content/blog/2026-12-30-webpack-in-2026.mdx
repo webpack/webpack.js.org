@@ -101,7 +101,7 @@ And in `package.json`:
  }
 ```
 
-The only change in the source is that `index.html` now points to its own script with `<script type="module" src="./index.ts"></script>`.
+`webpack-cli` 8 needs Node.js 22.18 or later. The only change in the source is that `index.html` now points to its own script with `<script type="module" src="./index.ts"></script>`.
 
 Built-in support has been on by default since 5.109. Already have a loader for those files? Webpack keeps using it, so you can migrate one step at a time. And it isn't only about those files. These are all the packages you can say goodbye to thanks to this year's releases:
 
@@ -199,7 +199,9 @@ We built it with webpack 5.104.1 and a typical January setup, with 5.114.4 and t
 | Peak memory         | 8.2 GiB | 8.2 GiB              | 6.6 GiB                   |
 | JS and CSS, gzipped | 1.32 MB | 1.23 MB              | 1.17 MB                   |
 
-Just updating makes the output 6% smaller. Moving to the built-in support brings that to 11%, builds the app 17% faster without a cache and uses 20% less memory. So a shorter config isn't only nicer to read! These are medians of three runs on a 24-core machine, and your results will vary.
+Just updating makes the output 6% smaller. Moving to the built-in support brings that to 11%, builds the app 17% faster without a cache and uses 20% less memory. So a shorter config isn't only nicer to read!
+
+These are medians of three runs, and your results will vary. We ran them with Node.js 26.15.1 on an Intel Core i7-14650HX (16 cores, 24 threads), using Ubuntu 26.04 on WSL2 with 16 GB of memory and the project files on a RAM disk.
 
 ## Our 2026 Roadmap
 
