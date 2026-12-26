@@ -129,10 +129,13 @@ Built-in support has been on by default since 5.109. Already have a loader for t
 | `webpackbar`                                                                             | [`infrastructureLogging.progress`](/configuration/infrastructureLogging/#infrastructureloggingprogress)                                         |
 | `circular-dependency-plugin`, `duplicate-package-checker-webpack-plugin`                 | [Performance hints](#performance-hints)                                                                                                         |
 | `thread-loader`, `happypack`                                                             | [`experiments.threads`](/blog/2026-12-17-webpack-5-114/#run-loaders-on-worker-threads), still experimental and best with `babel-loader` for now |
+| **Development**                                                                          |                                                                                                                                                 |
+| `webpack-hot-middleware`                                                                 | The [`hot` option](https://github.com/webpack/webpack-dev-middleware#hot) of `webpack-dev-middleware`                                           |
+| `eslint-webpack-plugin`, `stylelint-webpack-plugin`                                      | [`diagnostics-webpack-plugin`](#a-better-development-experience)                                                                                |
 
 T> **Still have any of these?** Webpack replaced them before 2026, so you can drop them too: `file-loader`, `url-loader` and `raw-loader` (use [asset modules](/guides/asset-modules/)), `worker-loader` ([`new Worker()`](/guides/web-workers/)), `clean-webpack-plugin` ([`output.clean`](/configuration/output/#outputclean)), `dotenv-webpack` ([`dotenv`](/configuration/dotenv/)), `source-map-loader` ([`extractSourceMap`](/configuration/module/#ruleextractsourcemap)) and `webpack-manifest-plugin` ([`ManifestPlugin`](/plugins/manifest-plugin/)).
 
-Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in your editor or CI. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
+Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in CI or let [`diagnostics-webpack-plugin`](#a-better-development-experience) check them during the build. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
 
 T> If your `package.json` has `"type": "module"`, built-in TypeScript expects file extensions in relative imports, as webpack already does for `.js` files. To keep importing without extensions, add the rule `{ test: /\.[cm]?ts$/, resolve: { fullySpecified: false } }`.
 
@@ -194,11 +197,48 @@ export default {
 
 Bun and Deno also have their own targets, and webpack's test suite now runs on both. ES module output, which `universal` relies on, is [stable](/configuration/output/#outputmodule) too.
 
+### Server-Side Rendering
+
+Rendering your app on a server? Two additions help the page arrive with its styles already in place. [`SSRManifestPlugin`](/plugins/ssr-manifest-plugin/) lists the scripts and stylesheets each module needs, so your server can add the right tags. And [`__webpack_css_server_styles__`](/api/module-variables/#__webpack_css_server_styles__-webpack-specific) gives you the CSS collected during the render, ready to go inside a `<style>` tag.
+
 ### Less Code to Ship
 
 Some of our favorite changes are the ones you never notice. Webpack now [inlines small constants across modules](/configuration/optimization/#optimizationinlineexports) and drops the code they turn off, along with anything only that code imports. Tree shaking also follows more CommonJS patterns.
 
 And if you import one component from an `index.js` that re-exports a hundred, webpack no longer builds the other ninety-nine when the file has no side effects.
+
+### A Better Development Experience
+
+The tools around webpack had a big year too.
+
+**Starting a project** takes one command. [`create-webpack-app`](https://www.npmjs.com/package/create-webpack-app) has templates for React, Vue, Svelte and plain JavaScript or TypeScript, and the projects it creates already use the built-in HTML and CSS support:
+
+```bash
+npx create-webpack-app
+```
+
+**Writing your config** is easier with [`defineConfig`](/configuration/configuration-languages/#defineconfig), which gives you autocomplete and type checking in your editor. And if you prefer TypeScript, `webpack-cli` 8 loads this file with nothing else to install:
+
+```ts
+// webpack.config.ts
+import webpack from "webpack";
+
+export default webpack.defineConfig({
+  entry: "./src/index.html",
+});
+```
+
+**Running it locally** got simpler. [`webpack-dev-server` 6](https://github.com/webpack/webpack-dev-server/releases/tag/v6.0.0) can be added to your config like any other plugin, and it moved to Express 5 and native ES modules. If you have your own server, `webpack-dev-middleware` 8 now does the job of `webpack-hot-middleware` as well, including hot updates and the error overlay. Here is the [migration guide](https://github.com/webpack/webpack-dev-middleware/blob/main/migration-from-webpack-hot-middleware.md).
+
+**Catching mistakes** now takes a single plugin. [`diagnostics-webpack-plugin`](https://github.com/webpack/diagnostics-webpack-plugin) runs ESLint, Stylelint, oxlint, Biome and the TypeScript type checker during the build:
+
+```js
+import DiagnosticsPlugin from "diagnostics-webpack-plugin";
+
+export default {
+  plugins: [new DiagnosticsPlugin({ checks: ["typescript", "eslint"] })],
+};
+```
 
 ## How a Larger App Benefits
 
@@ -221,17 +261,21 @@ These are medians of five runs, and your results will vary. We ran them with Nod
 
 In February we shared our [plans for the year](/blog/2026-02-04-roadmap-2026/). How did we do?
 
-| Goal                                       | Status                                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| CSS Modules without plugins                | Done                                                                      |
-| HTML entry points without plugins          | Done                                                                      |
-| A universal target                         | Done                                                                      |
-| Lazy barrel optimization                   | Done                                                                      |
-| One minimizer plugin for every asset type  | Done, in [`minimizer-webpack-plugin`](/plugins/minimizer-webpack-plugin/) |
-| TypeScript without loaders                 | Done, except for JSX                                                      |
-| A multithreading API                       | Experimental since 5.114                                                  |
-| Documentation generated from webpack types | In progress, [try the preview](https://webpack-doc-kit.vercel.app)        |
-| Webpack 6                                  | In progress                                                               |
+| Goal                                        | Status                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| CSS Modules without plugins                 | Done                                                                      |
+| HTML entry points without plugins           | Done                                                                      |
+| A universal target                          | Done                                                                      |
+| Lazy barrel optimization                    | Done                                                                      |
+| One minimizer plugin for every asset type   | Done, in [`minimizer-webpack-plugin`](/plugins/minimizer-webpack-plugin/) |
+| TypeScript without loaders                  | Done, except for JSX                                                      |
+| `webpack-dev-server` as a plugin            | Done, in version 6                                                        |
+| One package for the dev and hot middlewares | Done, in `webpack-dev-middleware` 8                                       |
+| An error overlay other tools can reuse      | Done, in `webpack-dev-middleware` 8                                       |
+| A simpler CLI with fewer packages           | Done                                                                      |
+| A multithreading API                        | Experimental since 5.114                                                  |
+| Documentation generated from webpack types  | In progress, [try the preview](https://webpack-doc-kit.vercel.app)        |
+| Webpack 6                                   | In progress                                                               |
 
 We'll do the same next year: we'll publish a roadmap for 2027 with what we plan to work on.
 
