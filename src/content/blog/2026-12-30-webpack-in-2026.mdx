@@ -160,7 +160,7 @@ How much you gain depends on your app and your machine. On 4 CPUs, a generated a
 
 ### Faster Rebuilds
 
-You save a file, and webpack used to go through your whole app again. Since 5.114.5, watch mode is incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
+You save a file, and webpack used to go through your whole app again. The 5.114 patch releases made watch mode incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
 
 There is no option to turn on. When a change is too big to reuse the previous build safely, webpack starts from a fresh graph.
 
