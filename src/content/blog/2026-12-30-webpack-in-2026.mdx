@@ -156,17 +156,16 @@ The codemods cover CSS and HTML. TypeScript, static files and most of the other 
 
 Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
 
-How much you gain depends on your app and your machine. On 4 CPUs, a generated app with 20,000 components went from 48.64 s to 22.16 s. With many cores the gap shrinks, and in some apps Terser can be just as fast, because it spreads its work across them.
+How much you gain depends on your app and your machine. In our release benchmark, a generated app with 20,000 components went from 48.64 s to 22.16 s on 4 CPUs. We also tried it on a [larger React app](#how-a-larger-app-benefits), using the same January config in every column:
 
-It also makes your bundle smaller. Here is what you get in a [larger React app](#how-a-larger-app-benefits) if you only update webpack and never chose a minifier:
+| Production build    | 5.104.1, Terser | 5.114.5, Terser | 5.114.5, webpack's minifier |
+| ------------------- | --------------- | --------------- | --------------------------- |
+| Build on 4 CPUs     | 37.9 s          | 28.5 s          | 23.0 s                      |
+| Build on 24 threads | 31.0 s          | 25.6 s          | 26.8 s                      |
+| JS and CSS          | 9.45 MB         | 9.30 MB         | 8.79 MB                     |
+| JS and CSS, gzipped | 1.32 MB         | 1.30 MB         | 1.20 MB                     |
 
-| Production build    | 5.104.1, with Terser | 5.114.5, with webpack's minifier |
-| ------------------- | -------------------- | -------------------------------- |
-| Build without cache | 31.4 s               | 26.0 s                           |
-| JS and CSS          | 9.45 MB              | 8.79 MB                          |
-| JS and CSS, gzipped | 1.32 MB              | 1.20 MB                          |
-
-We ran this on a machine with 24 threads, so most of the time saved comes from the rest of webpack. Most of the size saved comes from the new minifier.
+On 4 CPUs, a size you'll often find in CI, the build takes over a third less time than in January. On 24 threads both minifiers take about the same time, and Terser came out slightly ahead. The output is smaller either way: 7% less than Terser after gzip, on the same version of webpack.
 
 ### Faster Rebuilds
 
