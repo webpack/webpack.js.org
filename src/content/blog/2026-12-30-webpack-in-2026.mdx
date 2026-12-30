@@ -158,6 +158,16 @@ Minifying is often the slowest part of a production build. Since 5.114, webpack 
 
 How much you gain depends on your app and your machine. On 4 CPUs, a generated app with 20,000 components went from 48.64 s to 22.16 s. With many cores the gap shrinks, and in some apps Terser can be just as fast, because it spreads its work across them.
 
+It also makes your bundle smaller. Here is what you get in a [larger React app](#how-a-larger-app-benefits) if you only update webpack and never chose a minifier:
+
+| Production build    | 5.104.1, with Terser | 5.114.5, with webpack's minifier |
+| ------------------- | -------------------- | -------------------------------- |
+| Build without cache | 31.4 s               | 26.0 s                           |
+| JS and CSS          | 9.45 MB              | 8.79 MB                          |
+| JS and CSS, gzipped | 1.32 MB              | 1.20 MB                          |
+
+We ran this on a machine with 24 threads, so most of the time saved comes from the rest of webpack. Most of the size saved comes from the new minifier.
+
 ### Faster Rebuilds
 
 You save a file, and webpack used to go through your whole app again. The 5.114 patch releases made watch mode incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
