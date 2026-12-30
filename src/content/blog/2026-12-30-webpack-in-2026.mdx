@@ -171,11 +171,19 @@ With 16 cores, both minifiers take about the same time, with Terser slightly ahe
 
 ### Faster Rebuilds
 
-You save a file, and webpack used to go through your whole app again. The 5.114 patch releases made watch mode incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
+You save a file, and webpack used to go through your whole app again. The latest 5.114 patches made watch mode incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
 
-There is no option to turn on. When a change is too big to reuse the previous build safely, webpack starts from a fresh graph.
+There is no option to turn on. When webpack can't safely reuse the previous build, it starts from a fresh graph.
 
-We edited one component in a generated React app with 10,000 components. In January, each rebuild took about 0.93 seconds. Today it takes 0.42, less than half, thanks to this and other improvements made during the year.
+We edited one component in `react-dashboard`, the same app and setups as in [our benchmark below](#how-a-larger-app-benefits):
+
+| Watch mode        | 5.104.1 | 5.114.5, same config | 5.114.5, built-in support |
+| ----------------- | ------- | -------------------- | ------------------------- |
+| Rebuild on change | 1.76 s  | 0.97 s               | 0.61 s                    |
+
+Just updating cuts the rebuild time by 45%, and moving to the built-in support brings that to 65%. Part of the reason is that webpack can't reuse the module graph yet in the setup with `mini-css-extract-plugin`, while with built-in CSS it can.
+
+The incremental work alone makes a big difference too. In a generated React app with 10,000 components, rebuilds went from 0.78 seconds in 5.114.1 to 0.34 in 5.114.5.
 
 ### Performance Hints
 
