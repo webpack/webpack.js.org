@@ -23,7 +23,7 @@ Whether you use webpack every day or haven't touched a `webpack.config.js` in ye
 
 ### Releases
 
-We started the year on webpack 5.104.1 and are ending it on 5.114.4. That's **34 releases, ten of them minor versions**, or almost one new set of features every month.
+We started the year on webpack 5.104.1 and are ending it on 5.114.5. That's **35 releases, ten of them minor versions**, or almost one new set of features every month.
 
 ### npm Downloads
 
@@ -31,7 +31,7 @@ In the second week of January, webpack was downloaded 31 million times. In the w
 
 ### Issues and Pull Requests
 
-We merged almost 2,900 pull requests in the webpack repository, not counting the ones opened by dependency and release bots. We also closed more issues than were opened, 363 against 290, and only 43 are open today.
+We merged more than 3,000 pull requests in the webpack repository, not counting the ones opened by dependency and release bots. We also closed more issues than were opened, 382 against 308, and only 42 are open today.
 
 ## New Features
 
@@ -135,7 +135,7 @@ Built-in support has been on by default since 5.109. Already have a loader for t
 
 T> **Still have any of these?** Webpack replaced them before 2026, so you can drop them too: `file-loader`, `url-loader` and `raw-loader` (use [asset modules](/guides/asset-modules/)), `worker-loader` ([`new Worker()`](/guides/web-workers/)), `clean-webpack-plugin` ([`output.clean`](/configuration/output/#outputclean)), `dotenv-webpack` ([`dotenv`](/configuration/dotenv/)), `source-map-loader` ([`extractSourceMap`](/configuration/module/#ruleextractsourcemap)) and `webpack-manifest-plugin` ([`ManifestPlugin`](/plugins/manifest-plugin/)).
 
-Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in CI or let [`diagnostics-webpack-plugin`](#a-better-development-experience) check them during the build. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`.
+Two things to know before you delete `ts-loader`. Webpack removes the types but doesn't check them, so run `tsc --noEmit` in CI or let [`diagnostics-webpack-plugin`](#a-better-development-experience) check them during the build. And files with JSX, `enum` or `namespace` still need a loader, such as `swc-loader`. If that loader handles `.tsx` files, set `experiments.typescript: true` so webpack keeps handling your `.ts` files.
 
 T> If your `package.json` has `"type": "module"`, built-in TypeScript expects file extensions in relative imports, as webpack already does for `.js` files. To keep importing without extensions, add the rule `{ test: /\.[cm]?ts$/, resolve: { fullySpecified: false } }`.
 
@@ -156,7 +156,15 @@ The codemods cover CSS and HTML. TypeScript, static files and most of the other 
 
 Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
 
-How much you gain depends on your app and your machine. On 4 CPUs, a generated app with 20,000 components went from 48.64 s to 22.16 s. With many cores the difference is smaller, because Terser can spread its work across them.
+How much you gain depends on your app and your machine. On 4 CPUs, a generated app with 20,000 components went from 48.64 s to 22.16 s. With many cores the gap shrinks, and in some apps Terser can be just as fast, because it spreads its work across them.
+
+### Faster Rebuilds
+
+You save a file, and webpack used to go through your whole app again. Since 5.114.5, watch mode is incremental: webpack keeps the module graph from the previous build and only rebuilds the modules that changed. If your edit doesn't add or remove modules or imports, it can reuse the chunks too.
+
+There is no option to turn on. When a change is too big to reuse the previous build safely, webpack starts from a fresh graph.
+
+We edited one component in a generated React app with 10,000 components. In January, each rebuild took about 0.93 seconds. Today it takes 0.42, less than half, thanks to this and other improvements made during the year.
 
 ### Performance Hints
 
@@ -298,7 +306,7 @@ Webpack is maintained mostly by volunteers, and our [sponsors](https://github.co
 
 Build times are our main focus. Webpack now has its own parsers for JavaScript, CSS and HTML, and they follow the same philosophy as [Yuku](https://github.com/yuku-toolchain/yuku), a JavaScript and TypeScript toolchain written in Zig: keep the syntax tree in flat, compact arrays instead of creating an object for every node, and do as little work as possible for each character. Our JavaScript parser even borrows [techniques from Yuku's lexer](https://github.com/webpack/webpack/pull/21411).
 
-There is still time to save in large apps, and that's what we're working on.
+There is still time to save in large apps, both in full builds and in [rebuilds](#faster-rebuilds), and that's what we're working on.
 
 ### A Redesigned Website
 
