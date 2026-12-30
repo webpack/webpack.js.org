@@ -156,18 +156,18 @@ The codemods cover CSS and HTML. TypeScript, static files and most of the other 
 
 Minifying is often the slowest part of a production build. Since 5.114, webpack does it with [its own minifier](/blog/2026-12-17-webpack-5-114/#faster-javascript-minification) instead of Terser, and there is nothing to configure.
 
-How much you gain depends on your app and your machine. In our release benchmark, a generated app with 20,000 components went from 48.64 s to 22.16 s on 4 CPUs. We also tried it on a [larger React app](#how-a-larger-app-benefits), using the same January config in every column:
+How much you gain depends on your app and your machine. In our release benchmark, a generated app with 20,000 components went from 48.64 s to 22.16 s on a machine with 4 CPUs. We also tried it on a [larger React app](#how-a-larger-app-benefits), using the same January config in every column:
 
 | Production build    | 5.104.1, Terser | 5.114.5, Terser | 5.114.5, webpack's minifier |
 | ------------------- | --------------- | --------------- | --------------------------- |
-| Build on 4 CPUs     | 37.9 s          | 28.5 s          | 23.0 s                      |
-| Build on 24 threads | 31.0 s          | 25.6 s          | 26.8 s                      |
+| Build with 4 cores  | 37.9 s          | 28.5 s          | 23.0 s                      |
+| Build with 16 cores | 31.0 s          | 25.6 s          | 26.8 s                      |
 | JS and CSS          | 9.45 MB         | 9.30 MB         | 8.79 MB                     |
 | JS and CSS, gzipped | 1.32 MB         | 1.30 MB         | 1.20 MB                     |
 
-On 4 CPUs, updating webpack and changing nothing else takes over a third off the build time. Compared with Terser on the same version of webpack, our minifier cuts it by 19%.
+With 4 cores, updating webpack and changing nothing else takes over a third off the build time. Compared with Terser on the same version of webpack, our minifier cuts it by 19%.
 
-On 24 threads both minifiers take about the same time, with Terser slightly ahead. The output is smaller either way: 7% less than Terser after gzip.
+With 16 cores, both minifiers take about the same time, with Terser slightly ahead. The output is smaller either way: 7% less than Terser after gzip.
 
 ### Faster Rebuilds
 
