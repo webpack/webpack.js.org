@@ -23,4 +23,4 @@ Releases are automated with [changesets](https://github.com/changesets/changeset
 2. On every push to `main`, the [release workflow](https://github.com/webpack/webpack/blob/main/.github/workflows/release.yml) updates a `chore(release): new release` pull request that consumes the pending changesets, bumps the version in `package.json` and writes `CHANGELOG.md`.
 3. Merging that pull request publishes the new version to npm and creates the matching git tag and [GitHub release](https://github.com/webpack/webpack/releases).
 
-Cutting a release means merging the release pull request. When that happens (patch releases as soon as possible, minor releases every four weeks) is described in [`RELEASE_SCHEDULE.md`](https://github.com/webpack/webpack/blob/main/RELEASE_SCHEDULE.md).
+Cutting a release means merging the release pull request. When that happens (patch releases as soon as possible, minor releases every four weeks) is described in [`docs/release-schedule.md`](https://github.com/webpack/webpack/blob/main/docs/release-schedule.md).
