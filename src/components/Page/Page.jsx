@@ -3,6 +3,12 @@ import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 
+// Import Utilities
+import {
+  getAnchorId,
+  scrollToAndFocusAnchor,
+} from "../../utilities/focusAnchorTarget.mjs";
+
 // Import Components
 import TopBarAd from "../CarbonAd/TopBar.jsx";
 import Contributors from "../Contributors/Contributors.jsx";
@@ -24,6 +30,9 @@ export default function Page(props) {
     ...rest
   } = props;
 
+  const { hash, pathname } = useLocation();
+  const isBlogIndex = pathname === "/blog/";
+
   const isDynamicContent = props.content instanceof Promise;
   const [dynamicContent, setContent] = useState(
     isDynamicContent ? placeholderString() : null,
@@ -34,53 +43,64 @@ export default function Page(props) {
       ? props.content.default
       : props.content;
 
-  const [contentLoaded, setContentLoaded] = useState(!isDynamicContent);
+  const [loadedPathname, setLoadedPathname] = useState(
+    isDynamicContent ? null : pathname,
+  );
+  const contentLoaded = !isDynamicContent || loadedPathname === pathname;
 
   useEffect(() => {
+    let cancelled = false;
     if (props.content instanceof Promise) {
+      const targetPathname = pathname;
       props.content
         .then((mod) => {
+          if (cancelled) return;
           setContent(() => mod.default || mod);
-          setContentLoaded(true);
+          setLoadedPathname(targetPathname);
         })
         .catch(() => {
+          if (cancelled) return;
           setContent({
             __error: true,
             message: "Failed to load page content.",
           });
-          setContentLoaded(true);
+          setLoadedPathname(targetPathname);
         });
     }
-  }, [props.content]);
-
-  const { hash, pathname } = useLocation();
-  const isBlogIndex = pathname === "/blog/";
+    return () => {
+      cancelled = true;
+    };
+  }, [props.content, pathname]);
 
   useEffect(() => {
     let observer;
     if (contentLoaded) {
       if (hash) {
+        const anchorId = getAnchorId(hash);
         const target = document.querySelector("#md-content");
         // two cases here
         // 1. server side rendered page, so hash target is already there
         // Note: Why this change because we use getElementById instead of querySelector(hash) here because
         // CSS selectors cannot start with a digit (e.g. #11-in-scope is invalid)
-        if (document.getElementById(hash.slice(1))) {
-          document.getElementById(hash.slice(1)).scrollIntoView();
-        } else {
+        const element = anchorId ? document.getElementById(anchorId) : null;
+        if (element) {
+          scrollToAndFocusAnchor(element);
+        } else if (target) {
           // 2. dynamic loaded content
           // we need to observe the dom change to tell if hash exists
           observer = new MutationObserver(() => {
-            const element = document.getElementById(hash.slice(1));
-            if (element) {
-              element.scrollIntoView();
+            const nextElement = anchorId
+              ? document.getElementById(anchorId)
+              : null;
+            if (nextElement) {
+              scrollToAndFocusAnchor(nextElement);
               observer.disconnect();
             }
           });
           observer.observe(target, {
             childList: true,
             attributes: false,
-            subtree: false,
+            subtree: true,
           });
         }
       } else {

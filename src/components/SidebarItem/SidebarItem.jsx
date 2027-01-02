@@ -1,8 +1,12 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import ChevronRightIcon from "../../styles/icons/chevron-right.svg";
 import BarIcon from "../../styles/icons/vertical-bar.svg";
+import {
+  getAnchorId,
+  scrollToAndFocusAnchor,
+} from "../../utilities/focusAnchorTarget.mjs";
 import list2Tree from "../../utilities/list2Tree/index.js";
 
 /**
@@ -42,7 +46,42 @@ function scrollTop(event) {
   }
 }
 
+function normalizePathname(pathname) {
+  return pathname.replace(/\/$/, "") || "/";
+}
+
 function Anchors({ anchors, url }) {
+  const location = useLocation();
+
+  const handleAnchorClick = useCallback(
+    (event, anchor) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !anchor.id
+      ) {
+        return;
+      }
+
+      // Same-page, same-hash clicks do not trigger Page.jsx's hash effect,
+      // so scroll and move focus to the heading directly.
+      if (
+        normalizePathname(location.pathname) === normalizePathname(url) &&
+        getAnchorId(location.hash) === anchor.id
+      ) {
+        const element = document.getElementById(anchor.id);
+        if (element) {
+          scrollToAndFocusAnchor(element);
+        }
+      }
+    },
+    [location.hash, location.pathname, url],
+  );
+
   return (
     <ul className="relative hidden flex-[0_0_100%] flex-wrap my-[0.35em] pl-6 overflow-hidden list-none leading-[19px] before:content-[''] before:absolute before:h-[calc(100%-0.6em)] before:top-0 before:left-6 before:border-l before:border-dashed before:border-[#777676] group-data-[open]/item:flex">
       {anchors.map((anchor) => (
@@ -53,6 +92,7 @@ function Anchors({ anchors, url }) {
         >
           <NavLink
             to={generateAnchorURL(url, anchor)}
+            onClick={(event) => handleAnchorClick(event, anchor)}
             className="text-[#2b3a42] hover:text-[#175d96] dark:text-[#b8b8b8] dark:hover:text-[#82b7f6]"
           >
             {anchor.title2}

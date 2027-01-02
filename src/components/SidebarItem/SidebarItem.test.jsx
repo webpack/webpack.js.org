@@ -100,4 +100,51 @@ describe("SidebarItem", () => {
     );
     expect(container.firstChild).toMatchSnapshot();
   });
+
+  it("scrolls to and focuses the heading on same-page same-hash click and ignores modified clicks", () => {
+    const heading = document.createElement("h2");
+    heading.id = "intro";
+    heading.textContent = "Introduction";
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    let scrolled = false;
+    heading.scrollIntoView = () => {
+      scrolled = true;
+    };
+    document.body.append(heading);
+
+    try {
+      const anchors = [
+        {
+          id: "intro",
+          title: "Introduction",
+          title2: "Introduction",
+          level: 2,
+        },
+      ];
+      renderWithRouter(
+        <SidebarItem
+          {...defaultProps}
+          currentPage="/guides/getting-started"
+          anchors={anchors}
+        />,
+        { route: "/guides/getting-started/#intro" },
+      );
+
+      const link = screen.getByRole("link", { name: "Introduction" });
+      fireEvent.click(link, { ctrlKey: true });
+      expect(scrolled).toBe(false);
+      expect(document.activeElement).not.toBe(heading);
+
+      fireEvent.click(link);
+      expect(scrolled).toBe(true);
+      expect(document.activeElement).toBe(heading);
+      expect(heading.getAttribute("tabindex")).toBe("-1");
+
+      fireEvent.blur(heading);
+      expect(heading.getAttribute("tabindex")).toBeNull();
+    } finally {
+      heading.remove();
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
 });
