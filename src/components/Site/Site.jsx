@@ -226,6 +226,12 @@ function Site(props) {
     }
   }, [location, navigate]);
 
+  useEffect(() => {
+    if (location.pathname === "/" && !location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
+
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-gray-900">
       <Helmet>
