@@ -39,4 +39,97 @@ describe("Page component", () => {
     );
     expect(errorElement).toBeTruthy();
   });
+
+  it("scrolls to and focuses a heading target on hash navigation, then cleans up tabindex on blur", () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    try {
+      const content = () => (
+        <div>
+          <h2 id="entry points">Entry Points</h2>
+        </div>
+      );
+
+      render(
+        <MemoryRouter initialEntries={["/concepts/#entry%20points"]}>
+          <Page content={content} title="Concepts" path="/concepts/" />
+        </MemoryRouter>,
+      );
+
+      const heading = screen.getByRole("heading", { name: "Entry Points" });
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(heading);
+      expect(heading.getAttribute("tabindex")).toBe("-1");
+
+      heading.blur();
+      expect(heading.getAttribute("tabindex")).toBeNull();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it("scrolls to but does not focus non-heading hash targets", () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    try {
+      const content = () => (
+        <div>
+          <div id="custom-section">Section</div>
+        </div>
+      );
+
+      render(
+        <MemoryRouter initialEntries={["/concepts/#custom-section"]}>
+          <Page content={content} title="Concepts" path="/concepts/" />
+        </MemoryRouter>,
+      );
+
+      const section = screen.getByText("Section");
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).not.toBe(section);
+      expect(section.getAttribute("tabindex")).toBeNull();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it("focuses a nested heading rendered asynchronously for a hash target", async () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    try {
+      const { promise: asyncContent, resolve: resolveContent } =
+        Promise.withResolvers();
+
+      render(
+        <MemoryRouter initialEntries={["/concepts/#lazy-heading"]}>
+          <Page content={asyncContent} title="Concepts" path="/concepts/" />
+        </MemoryRouter>,
+      );
+
+      resolveContent({
+        default: () => (
+          <div>
+            <section>
+              <h2 id="lazy-heading">Lazy Heading</h2>
+            </section>
+          </div>
+        ),
+      });
+
+      const heading = await screen.findByRole("heading", {
+        name: "Lazy Heading",
+      });
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(heading);
+      expect(heading.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
 });
