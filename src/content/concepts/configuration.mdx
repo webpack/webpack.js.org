@@ -57,32 +57,42 @@ _See_: [Configuration section](/configuration/) for all supported configuration 
 
 ## Using multiple configurations
 
-Webpack supports exporting multiple configuration objects, which can be useful when building different targets or outputs (for example, separate client and server bundles).
+Export an array of configuration objects to run multiple builds in one command. To use command-line options in your configuration, export a function that returns the array. The function receives the CLI arguments in its second parameter, `argv`.
 
-While a single configuration is sufficient for many projects, multiple configurations can help organize more complex setups.
+### Multiple Targets
+
+If your application runs in both a browser and Node.js, give each bundle its own [target](/configuration/target/), entry, and output filename. Both builds can share the same [mode](/configuration/mode/). This keeps you from maintaining a separate configuration file for every combination of target and mode.
+
+**webpack.config.cjs**
 
 ```js
-module.exports = [
-  {
-    entry: "./src/client.js",
-    output: {
-      filename: "client.bundle.js",
+module.exports = (env, argv) => {
+  const mode = argv.mode || "production";
+
+  return [
+    {
+      name: "client",
+      mode,
+      target: "web",
+      entry: "./src/client.js",
+      output: { filename: "client.bundle.js" },
     },
-  },
-  {
-    entry: "./src/server.js",
-    output: {
-      filename: "server.bundle.js",
+    {
+      name: "server",
+      mode,
+      target: "node",
+      entry: "./src/server.js",
+      output: { filename: "server.bundle.js" },
     },
-  },
-];
+  ];
+};
 ```
 
-## Multiple Targets
+Run `npx webpack --config webpack.config.cjs --mode development` to build both bundles for development. Change the mode to `production` for production builds. To rebuild just the server, append `--config-name server` to either command.
 
-Along with exporting a single configuration as an object, [function](/configuration/configuration-types/#exporting-a-function) or [Promise](/configuration/configuration-types/#exporting-a-promise), you can export multiple configurations.
+Keep settings that differ between targets next to their entries. For example, put a CSS rule used only by the browser in the client configuration. If both targets need the same set of loader rules, extract those rules into a shared module.
 
-_See_: [Exporting multiple configurations](/configuration/configuration-types/#exporting-multiple-configurations)
+_See_: [Exporting a function](/configuration/configuration-types/#exporting-a-function) and [Exporting multiple configurations](/configuration/configuration-types/#exporting-multiple-configurations)
 
 ## Using other Configuration Languages
 
