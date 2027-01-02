@@ -3,7 +3,7 @@
  */
 // eslint-disable-next-line import-x/no-extraneous-dependencies
 import { describe, expect, it, jest } from "@jest/globals";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
 jest.unstable_mockModule("../../Contributors/Contributors.jsx", () => ({
@@ -128,6 +128,42 @@ describe("Page component", () => {
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(heading);
       expect(heading.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it("scrolls to and focuses a heading inserted later into a nested descendant", async () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    try {
+      const content = () => (
+        <div>
+          <section data-testid="nested-container" />
+        </div>
+      );
+
+      render(
+        <MemoryRouter initialEntries={["/concepts/#lazy-nested"]}>
+          <Page content={content} title="Concepts" path="/concepts/" />
+        </MemoryRouter>,
+      );
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      const container = screen.getByTestId("nested-container");
+      const heading = document.createElement("h2");
+      heading.id = "lazy-nested";
+      heading.textContent = "Lazy Nested";
+      container.append(heading);
+
+      await waitFor(() => {
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(heading);
+        expect(heading.getAttribute("tabindex")).toBe("-1");
+      });
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;
     }
