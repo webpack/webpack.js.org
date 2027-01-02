@@ -3,8 +3,8 @@
  */
 // eslint-disable-next-line import-x/no-extraneous-dependencies
 import { describe, expect, it, jest } from "@jest/globals";
-import { render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, useNavigate } from "react-router";
 
 jest.unstable_mockModule("../../Contributors/Contributors.jsx", () => ({
   default: () => <div />,
@@ -163,6 +163,74 @@ describe("Page component", () => {
         expect(scrollIntoView).toHaveBeenCalledTimes(1);
         expect(document.activeElement).toBe(heading);
         expect(heading.getAttribute("tabindex")).toBe("-1");
+      });
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it("waits for new route content before focusing a shared heading ID", async () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    let navigate;
+
+    function TestHarness({ content }) {
+      navigate = useNavigate();
+      return <Page content={content} title="Docs" path="/docs/" />;
+    }
+
+    try {
+      const { promise: pageAContent, resolve: resolvePageA } =
+        Promise.withResolvers();
+      const { promise: pageBContent, resolve: resolvePageB } =
+        Promise.withResolvers();
+
+      const { rerender } = render(
+        <MemoryRouter initialEntries={["/page-a/"]}>
+          <TestHarness content={pageAContent} />
+        </MemoryRouter>,
+      );
+
+      resolvePageA({
+        default: () => (
+          <div>
+            <h2 id="usage">Page A Usage</h2>
+          </div>
+        ),
+      });
+
+      const headingA = await screen.findByRole("heading", {
+        name: "Page A Usage",
+      });
+
+      act(() => {
+        navigate("/page-b/#usage");
+      });
+      rerender(
+        <MemoryRouter initialEntries={["/page-a/"]}>
+          <TestHarness content={pageBContent} />
+        </MemoryRouter>,
+      );
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(document.activeElement).not.toBe(headingA);
+
+      resolvePageB({
+        default: () => (
+          <div>
+            <h2 id="usage">Page B Usage</h2>
+          </div>
+        ),
+      });
+
+      const headingB = await screen.findByRole("heading", {
+        name: "Page B Usage",
+      });
+      await waitFor(() => {
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(headingB);
+        expect(headingB.getAttribute("tabindex")).toBe("-1");
       });
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;

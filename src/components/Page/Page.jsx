@@ -30,6 +30,9 @@ export default function Page(props) {
     ...rest
   } = props;
 
+  const { hash, pathname } = useLocation();
+  const isBlogIndex = pathname === "/blog/";
+
   const isDynamicContent = props.content instanceof Promise;
   const [dynamicContent, setContent] = useState(
     isDynamicContent ? placeholderString() : null,
@@ -40,27 +43,34 @@ export default function Page(props) {
       ? props.content.default
       : props.content;
 
-  const [contentLoaded, setContentLoaded] = useState(!isDynamicContent);
+  const [loadedPathname, setLoadedPathname] = useState(
+    isDynamicContent ? null : pathname,
+  );
+  const contentLoaded = !isDynamicContent || loadedPathname === pathname;
 
   useEffect(() => {
+    let cancelled = false;
     if (props.content instanceof Promise) {
+      const targetPathname = pathname;
       props.content
         .then((mod) => {
+          if (cancelled) return;
           setContent(() => mod.default || mod);
-          setContentLoaded(true);
+          setLoadedPathname(targetPathname);
         })
         .catch(() => {
+          if (cancelled) return;
           setContent({
             __error: true,
             message: "Failed to load page content.",
           });
-          setContentLoaded(true);
+          setLoadedPathname(targetPathname);
         });
     }
-  }, [props.content]);
-
-  const { hash, pathname } = useLocation();
-  const isBlogIndex = pathname === "/blog/";
+    return () => {
+      cancelled = true;
+    };
+  }, [props.content, pathname]);
 
   useEffect(() => {
     let observer;
