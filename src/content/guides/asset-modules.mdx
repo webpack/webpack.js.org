@@ -385,6 +385,28 @@ new URL(
 new URL(`${__webpack_public_path__}logo.svg`, import.meta.url);
 ```
 
+A broad JavaScript rule that sets `type: "javascript/auto"` can override the default asset handling for JavaScript files referenced by `new URL()`. This can produce a URL ending in `[object%20Module]`.
+
+To emit the original file as an asset, use [`Rule.dependency`](/configuration/module/#ruledependency) to exclude URL dependencies from that rule.
+
+**webpack.config.js**
+
+```js
+export default {
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        type: "javascript/auto",
+        dependency: { not: ["url"] },
+      },
+    ],
+  },
+};
+```
+
+With this rule, `new URL("./source.js", import.meta.url)` points to the emitted copy of `source.js`.
+
 As of webpack 5.38.0, [Data URLs](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URIs) are supported in `new URL()` as well:
 
 **src/index.js**
