@@ -169,7 +169,7 @@
     "unist-util-visit": "^5.2.0",
     "webpack": "^5.114.0",
     "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.3",
+    "webpack-cli": "^8.0.0",
     "webpack-dev-server": "^6.4.1",
     "webpack-merge": "^6.0.1",
     "workbox-webpack-plugin": "^7.4.1"
